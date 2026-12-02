@@ -82,10 +82,9 @@ public struct SpeakerNaming: Sendable {
     public init(segments: [Segment], language: UILanguage) {
         self.language = language
         for s in segments {
-            guard let sp = s.speaker else { continue }
-            var map = numbers[s.track] ?? [:]
-            if map[sp] == nil { map[sp] = map.count + 1 }
-            numbers[s.track] = map
+            guard let sp = s.speaker, numbers[s.track]?[sp] == nil else { continue }
+            let next = (numbers[s.track]?.count ?? 0) + 1
+            numbers[s.track, default: [:]][sp] = next
         }
     }
 

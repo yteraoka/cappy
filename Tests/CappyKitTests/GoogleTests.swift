@@ -195,10 +195,11 @@ import Testing
         #expect(throws: CappyError.self) { try GoogleSpeechProvider(settings: GoogleSettings(), auth: StaticToken()) }
     }
 
+    /// chunk_minutes を超える音声は分割してアップロードし、1 回の batchRecognize にまとめて送る
     @Test func splitsLongAudioIntoChunks() async throws {
         let dir = try TestSupport.tempDir()
         let caf = dir.appendingPathComponent("mic.caf")
-        try TestSupport.writeSineCAF(caf, seconds: 5, channels: 1)
+        try TestSupport.writeSineCAF(caf, seconds: 61, sampleRate: 16_000, channels: 1)
         let r = try SendFileConverter.convert(input: caf, outputBase: dir.appendingPathComponent("mic"))
         let track = AudioTrack(id: .mic, url: r.url, offsetMs: 0, durationMs: r.durationMs, sessionID: "sid")
         let stub = StubTransport { call in
@@ -206,13 +207,20 @@ import Testing
             return .json([:])
         }
         var s = settings()
-        s.chunkMinutes = 0
+        s.chunkMinutes = 1
         let provider = try GoogleSpeechProvider(settings: s, auth: StaticToken(), transport: stub, retry: .none)
-        // chunk_minutes は分単位なので、ここでは effectiveChunkSeconds を直接使わず split を確認する
-        let chunks = try SendFileConverter.split(r.url, maxSeconds: 2, into: dir.appendingPathComponent("c"))
-        #expect(chunks.count == 3)
         let job = try await provider.submit(track, options: TranscriptionOptions(language: "ja-JP", diarization: false))
-        #expect(job.info["diarization"] == "false")
+
+        let uploads = stub.calls.filter { $0.uploadedFile != nil }.map(\.url)
+        #expect(uploads.count == 2)
+        #expect(uploads[0].hasSuffix("name=cappy%2Fsid%2Fmic-000.flac"))
+        #expect(uploads[1].hasSuffix("name=cappy%2Fsid%2Fmic-001.flac"))
+        let batch = try #require(stub.calls.first { $0.url.hasSuffix(":batchRecognize") })
+        let body = try #require(try JSONSerialization.jsonObject(with: batch.body ?? Data()) as? [String: Any])
+        #expect((body["files"] as? [[String: String]])?.map { $0["uri"] } == ["gs://bkt/cappy/sid/mic-000.flac", "gs://bkt/cappy/sid/mic-001.flac"])
+        // 結果の時刻を合わせるため、分割ごとの開始位置を残す
+        let files = try JSONDecoder().decode([GoogleSpeechProvider.UploadedFile].self, from: Data((job.info["files"] ?? "").utf8))
+        #expect(files.map(\.offsetMs) == [0, 60_000])
         // 一時ファイルは消える
         #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent(".chunks-mic").path))
     }

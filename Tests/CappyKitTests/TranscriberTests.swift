@@ -8,18 +8,18 @@ final class FakeProvider: TranscriptionProvider, @unchecked Sendable {
     let model: String? = "chirp_3"
     private let lock = NSLock()
     var submitted: [TrackID] = []
-    var statusCalls = 0
     var cleaned: [TrackID] = []
     var pendingPolls = 2
     var failSubmitFor: TrackID?
     var rejectDiarizationAtRuntime = false
-    var diarizationRequests: [Bool] = []
+    /// トラックごとに最後に要求された話者分離
+    var diarizationRequests: [TrackID: Bool] = [:]
 
     func submit(_ track: AudioTrack, options: TranscriptionOptions) async throws -> JobHandle {
         try lock.withLock {
             if track.id == failSubmitFor { throw GoogleAPIError(httpStatus: 403, status: "PERMISSION_DENIED", message: "denied") }
             submitted.append(track.id)
-            diarizationRequests.append(options.diarization)
+            diarizationRequests[track.id] = options.diarization
             return JobHandle(provider: name, track: track.id, id: "op-\(track.id.rawValue)-\(submitted.count)",
                              info: ["diarization": options.diarization ? "true" : "false"])
         }
@@ -27,7 +27,6 @@ final class FakeProvider: TranscriptionProvider, @unchecked Sendable {
 
     func status(of job: JobHandle) async throws -> JobStatus {
         lock.withLock {
-            statusCalls += 1
             if rejectDiarizationAtRuntime, job.info["diarization"] == "true" {
                 return .failed("speaker diarization is not supported for this model")
             }
@@ -74,8 +73,8 @@ final class FakeProvider: TranscriptionProvider, @unchecked Sendable {
         let urls = try await Transcriber(store: store, provider: p, options: options(), sleep: { _ in }).run()
         #expect(urls.map(\.lastPathComponent).sorted() == ["transcript.json", "transcript.md", "transcript.srt"])
         #expect(Set(p.submitted) == [.mic, .remote])
-        #expect(p.diarizationRequests.count == 2)
         // mic には話者分離を要求しない
+        #expect(p.diarizationRequests == [.remote: true, .mic: false])
         let m = store.metadata
         #expect(m.recording.state == .converted)
         #expect(m.transcription?.state == .done)

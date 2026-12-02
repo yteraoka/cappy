@@ -10,11 +10,8 @@ import Testing
         BedrockClaudeClient(region: region, routing: routing, credentials: Self.creds, transport: stub, retry: .none)
     }
 
-    @Test func modelIDs() {
-        #expect(BedrockClaudeClient.modelID("claude-opus-5-5", routing: "jp") == "jp.anthropic.claude-opus-5-5")
-        #expect(BedrockClaudeClient.modelID("claude-opus-5-5", routing: "global") == "global.anthropic.claude-opus-5-5")
-        #expect(BedrockClaudeClient.modelID("claude-opus-5-5", routing: "eu-west-2") == "anthropic.claude-opus-5-5")
-        #expect(BedrockClaudeClient.modelID("us.anthropic.claude-opus-5-5", routing: "jp") == "us.anthropic.claude-opus-5-5")
+    /// モデル ID の組み立ては BedrockModelsTests で確かめる
+    @Test func awsRegionsAndModelFamilies() {
         #expect(BedrockClaudeClient.isAWSRegion("ap-northeast-1"))
         #expect(BedrockClaudeClient.isAWSRegion("us-gov-west-1"))
         #expect(!BedrockClaudeClient.isAWSRegion("us-gov"))

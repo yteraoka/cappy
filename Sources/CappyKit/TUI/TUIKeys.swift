@@ -198,11 +198,12 @@ public enum DisplayWidth {
     /// 表示幅 width に収まるよう末尾を切り、足りなければ空白で埋める
     public static func fit(_ s: String, _ width: Int) -> String {
         guard width > 0 else { return "" }
+        let total = of(s)
+        if total <= width {
+            return s + String(repeating: " ", count: width - total)
+        }
         var out = ""
         var w = 0
-        if of(s) <= width {
-            return s + String(repeating: " ", count: width - of(s))
-        }
         for ch in s {
             let cw = of(ch)
             if w + cw > width - 1 { break }

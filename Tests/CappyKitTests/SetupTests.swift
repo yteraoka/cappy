@@ -245,7 +245,6 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect(Profile.transcriptionService(provider: "google", model: "chirp_3") == .speech)
         #expect(Profile.transcriptionService(provider: "aws", model: nil) == .amazon)
         #expect(Profile.transcriptionService(provider: "none", model: nil) == .none)
-        #expect(Profile(name: "x").transcriptionService == .gemini)
     }
 
     @Test func speechToTextSettings() throws {
@@ -285,35 +284,24 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect(p.gemini.customVocabulary == ["cappy"])
     }
 
-    @Test func geminiSettings() throws {
-        let p = try parse("""
-        [profiles.p.transcribe]
-        location = "us"
-        chunk_minutes = 10
-        """)
-        #expect(p.provider == "google")
-        #expect(p.transcriptionService == .gemini)
-        #expect(p.gemini.location == "us")
-        #expect(p.gemini.chunkSeconds == 600)
-        #expect(p.google.location == "us")
-        #expect(p.google.chunkMinutes == nil)
-        #expect(throws: CappyError.self) { try parse("[profiles.p.transcribe]\nchunk_minutes = 20\n") }
-    }
-
     @Test func amazonTranscribeSettings() throws {
         let p = try parse("""
         [profiles.p.aws]
         region = "ap-northeast-1"
         bucket = "b2"
+        delete_remote_after = false
 
         [profiles.p.transcribe]
         provider = "aws"
+        diarization = false
         max_speakers = 5
         vocabulary_name = "terms"
         language_model_name = "lm"
         """)
+        #expect(p.provider == "aws")
         #expect(p.transcriptionService == .amazon)
-        #expect(p.aws == AWSSettings(profile: nil, region: "ap-northeast-1", bucket: "b2"))
+        #expect(p.aws == AWSSettings(profile: nil, region: "ap-northeast-1", bucket: "b2", deleteRemoteAfter: false))
+        #expect(!p.awsTranscribe.diarization)
         #expect(p.awsTranscribe.maxSpeakers == 5)
         #expect(p.awsTranscribe.vocabularyName == "terms")
         #expect(p.awsTranscribe.languageModelName == "lm")

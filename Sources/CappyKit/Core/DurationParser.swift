@@ -58,19 +58,25 @@ public enum TimeFormat {
         return String(format: "%02lld:%02lld:%02lld,%03lld", h, m, s, milli)
     }
 
-    public static func iso8601(_ date: Date) -> String {
+    // ISO8601DateFormatter は作るのが重く、スレッドセーフなので使い回す（設定は作った後に変えない）
+    nonisolated(unsafe) private static let iso8601Fractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         f.timeZone = TimeZone(identifier: "UTC")
-        return f.string(from: date)
+        return f
+    }()
+    nonisolated(unsafe) private static let iso8601Plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    public static func iso8601(_ date: Date) -> String {
+        iso8601Fractional.string(from: date)
     }
 
     public static func parseISO8601(_ s: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let d = f.date(from: s) { return d }
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: s)
+        iso8601Fractional.date(from: s) ?? iso8601Plain.date(from: s)
     }
 
     /// 経過秒を "1:02:03" / "02:03" 形式に
