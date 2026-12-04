@@ -11,7 +11,7 @@ import Testing
         let p = try parse("[profiles.default.google]\nproject_id = \"p1\"\nbucket = \"b1\"")
         #expect(p.provider == "google")
         #expect(p.transcriptionService == .gemini)
-        #expect(p.gemini.model == "gemini-3.5-transcribe")
+        #expect(p.gemini.model == "gemini-4-transcribe")
         #expect(p.gemini.liveModel == "gemini-3.5-transcribe-live")
         #expect(p.gemini.location == "global")
         #expect(p.gemini.chunkMinutes == 14)
@@ -23,7 +23,7 @@ import Testing
         let p = try parse("""
         [profiles.default.transcribe]
         provider = "google"
-        model = "gemini-3.5-transcribe"
+        model = "gemini-4-transcribe"
         location = "us"
         chunk_minutes = 10
         diarization = false
@@ -140,7 +140,7 @@ import Testing
         #expect(segs == [Segment(track: .remote, speaker: "spk_1", startMs: 1_000, endMs: 2_000, text: "こんにちは", confidence: nil)])
 
         let gen = try #require(stub.calls.first { $0.url.contains(":generateContent") })
-        #expect(gen.url == "https://aiplatform.googleapis.com/v1beta1/projects/p1/locations/global/publishers/google/models/gemini-3.5-transcribe:generateContent")
+        #expect(gen.url == "https://aiplatform.googleapis.com/v1beta1/projects/p1/locations/global/publishers/google/models/gemini-4-transcribe:generateContent")
         #expect(gen.headers["x-goog-user-project"] == "p1")
         let body = try #require(try JSONSerialization.jsonObject(with: gen.body ?? Data()) as? [String: Any])
         let part = ((body["contents"] as? [[String: Any]])?.first?["parts"] as? [[String: Any]])?.first

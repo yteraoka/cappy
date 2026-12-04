@@ -28,7 +28,7 @@ delete_remote_after = true   # delete the audio and results in the bucket after 
 [profiles.default.transcribe]
 provider = "google"          # google / aws / azure / none (record only; nothing is sent)
 # provider = "google": gemini-* uses Gemini on Vertex AI, other models (chirp_3, ...) use Speech-to-Text v2
-model = "gemini-3.5-transcribe"
+model = "gemini-4-transcribe"
 location = "global"          # Gemini: global / us / eu (default global). Speech-to-Text: us / eu / asia-northeast1 ... (default us)
 live_model = "gemini-3.5-transcribe-live"  # live transcription with record --live (Gemini Live API) when provider = "google"
 # chunk_minutes = 14         # length of one request (minutes). Gemini: 1-15 (default 14). Speech-to-Text: default 19 / 59 depending on word_timestamps. Azure: 1-120 (default 30)

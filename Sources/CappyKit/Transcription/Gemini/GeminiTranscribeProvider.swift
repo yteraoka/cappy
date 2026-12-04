@@ -1,6 +1,6 @@
 import Foundation
 
-/// Vertex AI の Gemini（gemini-3.5-transcribe）による録音済みファイルの文字起こし。
+/// Vertex AI の Gemini（gemini-4-transcribe）による録音済みファイルの文字起こし。
 /// generateContent は同期 API なので、投入（submit）の中で分割・アップロード・認識まで行い、
 /// 結果をジョブ情報（session.json）に保存する。分割ごとの結果はセッションディレクトリに一時保存し、
 /// 途中で中断しても完了済みの分割は送り直さない。

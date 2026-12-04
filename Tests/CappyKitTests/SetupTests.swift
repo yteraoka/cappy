@@ -35,7 +35,7 @@ private final class ScriptedIO: @unchecked Sendable {
             "my-proj",
             "gs://Bad Bucket",   // 不正なバケット名 → 聞き直し
             "gs://my-bucket/",   // gs:// と末尾の / は取り除く
-            "",                  // モデル → gemini-3.5-transcribe
+            "",                  // モデル → gemini-4-transcribe
             "",                  // Gemini のロケーション → global
             "",                  // 要約 → google（文字起こしと同じ）
             "2",                 // モデル → Claude
@@ -50,7 +50,7 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect(p.name == "default")
         #expect(p.provider == "google")
         #expect(p.transcriptionService == .gemini)
-        #expect(p.transcribeModel == "gemini-3.5-transcribe")
+        #expect(p.transcribeModel == "gemini-4-transcribe")
         #expect(p.language == "ja-JP")
         #expect(p.outputDir == "~/Rec")
         #expect(p.google.projectID == "my-proj")
@@ -262,7 +262,7 @@ private final class ScriptedIO: @unchecked Sendable {
 
     @Test func serviceFollowsProviderAndModel() {
         #expect(Profile.transcriptionService(provider: "google", model: nil) == .gemini)
-        #expect(Profile.transcriptionService(provider: "google", model: "gemini-3.5-transcribe") == .gemini)
+        #expect(Profile.transcriptionService(provider: "google", model: "gemini-4-transcribe") == .gemini)
         #expect(Profile.transcriptionService(provider: "google", model: "chirp_3") == .speech)
         #expect(Profile.transcriptionService(provider: "aws", model: nil) == .amazon)
         #expect(Profile.transcriptionService(provider: "none", model: nil) == .none)
@@ -294,7 +294,7 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect(p.google.chunkMinutes == 30)
         #expect(p.google.minSpeakers == 2 && p.google.maxSpeakers == 4)
         // model / location / chunk_minutes はそのモデルのサービスだけに当てる
-        #expect(p.gemini.model == "gemini-3.5-transcribe")
+        #expect(p.gemini.model == "gemini-4-transcribe")
         #expect(p.gemini.location == "global")
         #expect(p.gemini.chunkMinutes == 14)
         // diarization などは、それを持つすべてのサービスに当てる

@@ -28,7 +28,7 @@ public struct GoogleSettings: Sendable, Equatable {
 public struct GeminiSettings: Sendable, Equatable {
     public var location: String = "global"
     /// 録音済みファイルの文字起こしに使うモデル
-    public var model: String = "gemini-3.5-transcribe"
+    public var model: String = "gemini-4-transcribe"
     /// リアルタイム文字起こし（record --live）に使うモデル
     public var liveModel: String = "gemini-3.5-transcribe-live"
     /// 1 リクエストあたりの長さ（分）。話者分離・タイムスタンプ有効時は 15 分までのため既定 14 分
@@ -212,7 +212,7 @@ public struct Profile: Sendable, Equatable {
     public var name: String
     /// 文字起こしのクラウド: google / aws / azure / none
     public var provider: String = "google"
-    /// transcribe.model（nil なら既定のモデル。google なら gemini-3.5-transcribe）
+    /// transcribe.model（nil なら既定のモデル。google なら gemini-4-transcribe）
     public var transcribeModel: String?
     public var language: String = "ja-JP"
     public var outputDir: String = "~/Recordings/cappy"

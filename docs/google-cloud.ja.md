@@ -15,7 +15,7 @@ gcloud storage buckets update gs://my-cappy-bucket --lifecycle-file lifecycle.js
 ```
 
 - 必要な権限: Vertex AI の利用（`roles/aiplatform.user`）、バケットに対する `storage.objects.create/get/list/delete`。Speech-to-Text のモデル（`model = "chirp_3"` など）を使う場合は Speech-to-Text の利用（`roles/speech.client` など）も必要です（`gcloud services enable speech.googleapis.com` も）。
-- 文字起こしの既定は Vertex AI の `gemini-3.5-transcribe`（`location = "global"`）です。`aiplatform.googleapis.com` を有効にしてください（下の「要約の準備」と同じ）。
+- 文字起こしの既定は Vertex AI の `gemini-4-transcribe`（`location = "global"`）です。`aiplatform.googleapis.com` を有効にしてください（下の「要約の準備」と同じ）。
 - 送信する音声はバケットに置いて `gs://` で渡します。Vertex AI（または Speech-to-Text）のサービスエージェントがバケットを読める必要があります（同じプロジェクトのバケットなら通常は不要）。
 - `cappy doctor` で、認証の有効性、API へのアクセス、バケットの権限・均一アクセス制御・ライフサイクルを確認できます。
 

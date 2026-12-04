@@ -28,7 +28,7 @@ delete_remote_after = true   # 文字起こし後にバケット上の音声と�
 [profiles.default.transcribe]
 provider = "google"          # google / aws / azure / none（録音だけ行い、外部へ送信しない）
 # provider = "google" では、gemini-* なら Vertex AI の Gemini、それ以外（chirp_3 など）なら Speech-to-Text v2
-model = "gemini-3.5-transcribe"
+model = "gemini-4-transcribe"
 location = "global"          # Gemini: global / us / eu（既定 global）。Speech-to-Text: us / eu / asia-northeast1 など（既定 us）
 live_model = "gemini-3.5-transcribe-live"  # provider = "google" での record --live（Gemini の Live API）に使うモデル
 # chunk_minutes = 14         # 1 リクエストの長さ（分）。Gemini: 1〜15（既定 14）。Speech-to-Text: 既定は word_timestamps に応じて 19 / 59。Azure: 1〜120（既定 30）

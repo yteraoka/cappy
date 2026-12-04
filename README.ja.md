@@ -4,7 +4,7 @@
 
 会議アプリの音声（相手）とマイク音声（自分）を、仮想オーディオデバイスなしで別トラックとして録音し、文字起こしして、会議の要約まで作る macOS 用 CLI です。
 
-- 文字起こし: Vertex AI の Gemini（`gemini-3.5-transcribe`、既定）、Google Speech-to-Text v2（chirp_3）、Amazon Transcribe、Azure Speech の MAI-Transcribe（`MAI-Transcribe-2.5`）、またはこの Mac の WhisperKit / Apple SpeechTranscriber（話者分離は SpeakerKit）
+- 文字起こし: Vertex AI の Gemini（`gemini-4-transcribe`、既定）、Google Speech-to-Text v2（chirp_3）、Amazon Transcribe、Azure Speech の MAI-Transcribe（`MAI-Transcribe-2.5`）、またはこの Mac の WhisperKit / Apple SpeechTranscriber（話者分離は SpeakerKit）
 - 要約: Vertex AI の Claude / Gemini、Amazon Bedrock のモデル（Claude、Kimi K3.1、GLM-5.3 など）、または手元の LLM サーバー（Ollama・LM Studio など）
 - 録音しながらのリアルタイム文字起こし: Vertex AI の Live API（`gemini-3.5-transcribe-live`）、Amazon Transcribe Streaming
 

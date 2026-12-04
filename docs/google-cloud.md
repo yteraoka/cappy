@@ -15,7 +15,7 @@ gcloud storage buckets update gs://my-cappy-bucket --lifecycle-file lifecycle.js
 ```
 
 - Required permissions: Vertex AI (`roles/aiplatform.user`) and `storage.objects.create/get/list/delete` on the bucket. With a Speech-to-Text model (e.g. `model = "chirp_3"`), Speech-to-Text (e.g. `roles/speech.client`) is also required (and `gcloud services enable speech.googleapis.com`).
-- Transcription uses `gemini-3.5-transcribe` on Vertex AI by default (`location = "global"`). Enable `aiplatform.googleapis.com` (same as the summary setup below).
+- Transcription uses `gemini-4-transcribe` on Vertex AI by default (`location = "global"`). Enable `aiplatform.googleapis.com` (same as the summary setup below).
 - The audio to send is placed in the bucket and passed as `gs://`. The Vertex AI (or Speech-to-Text) service agent must be able to read the bucket (usually not needed for a bucket in the same project).
 - `cappy doctor` checks that the credentials are valid and the API is accessible, and checks the bucket permissions, uniform bucket-level access and lifecycle.
 

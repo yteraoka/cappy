@@ -12,7 +12,7 @@ import Testing
                     return .json(["publisherModels": [
                         ["name": "publishers/google/models/gemini-4-hydrogen", "displayName": "Gemini 4 Hydrogen", "launchStage": "GA"],
                         ["name": "publishers/google/models/gemini-embedding-002"],
-                        ["name": "publishers/google/models/gemini-3.5-transcribe"],
+                        ["name": "publishers/google/models/gemini-4-transcribe"],
                         ["name": "publishers/google/models/gemini-3.5-transcribe-live"],
                         ["name": "publishers/google/models/imagen-5"],
                         ["name": "publishers/google/models/gemini-2.0-flash", "launchStage": "DEPRECATED"],
