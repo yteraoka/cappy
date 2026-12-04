@@ -9,7 +9,7 @@
 
    プロファイル    default  (Gemini, ja-JP)
    操作            録音 → 文字起こし → 要約
-   要約モデル      gemini-4-argon（プロファイルの既定）
+   要約モデル      gemini-4-hydrogen（プロファイルの既定）
    マイク          オン
    自動停止        しない（Ctrl-C で停止）
    セッション名    weekly-sync

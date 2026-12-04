@@ -10,7 +10,7 @@ import Testing
             if call.url.contains("/publishers/google/models") {
                 if !call.url.contains("pageToken") {
                     return .json(["publisherModels": [
-                        ["name": "publishers/google/models/gemini-4-argon", "displayName": "Gemini 4 Argon", "launchStage": "GA"],
+                        ["name": "publishers/google/models/gemini-4-hydrogen", "displayName": "Gemini 4 Hydrogen", "launchStage": "GA"],
                         ["name": "publishers/google/models/gemini-embedding-002"],
                         ["name": "publishers/google/models/gemini-3.5-transcribe"],
                         ["name": "publishers/google/models/gemini-3.5-transcribe-live"],
@@ -26,8 +26,8 @@ import Testing
             ]])
         }
         let list = try await SummaryModelCatalog.listVertex(userProject: "proj", auth: StaticToken(), transport: stub)
-        #expect(list.map(\.id) == ["gemini-4-argon", "gemini-3.5-flash", "claude-opus-5-5", "claude-opus-4-8"])
-        #expect(list.first?.name == "Gemini 4 Argon")
+        #expect(list.map(\.id) == ["gemini-4-hydrogen", "gemini-3.5-flash", "claude-opus-5-5", "claude-opus-4-8"])
+        #expect(list.first?.name == "Gemini 4 Hydrogen")
         #expect(stub.calls.count == 3)
         #expect(stub.calls[0].url.hasPrefix("https://aiplatform.googleapis.com/v1beta1/publishers/google/models?pageSize=100"))
         #expect(stub.calls[1].url.contains("pageToken=p2"))
@@ -134,7 +134,7 @@ import Testing
 }
 
 @Suite struct RecordLauncherSummaryModelTests {
-    private func profile(_ name: String, summary: String = "google", model: String = "gemini-4-argon") -> Profile {
+    private func profile(_ name: String, summary: String = "google", model: String = "gemini-4-hydrogen") -> Profile {
         var p = Profile(name: name)
         p.provider = "google"
         p.summary.provider = summary
@@ -172,15 +172,15 @@ import Testing
         // 取得中も既定のモデルで始められ、取得中の行は選べない
         #expect(l.handle(.enter) == nil)
         #expect(L10n.$override.withValue(.en) { l.options(for: .summaryModel) }
-            == ["gemini-4-argon (profile default)", "Checking the available models…"])
+            == ["gemini-4-hydrogen (profile default)", "Checking the available models…"])
         _ = l.handle(.down)
         _ = l.handle(.enter)
         #expect(l.summaryModel == nil)
 
-        l.setModelList(key: key, .success([SummaryModelOption(id: "gemini-4-argon"), SummaryModelOption(id: "claude-opus-5-5", name: "Claude Opus 5.5"),
+        l.setModelList(key: key, .success([SummaryModelOption(id: "gemini-4-hydrogen"), SummaryModelOption(id: "claude-opus-5-5", name: "Claude Opus 5.5"),
                                            SummaryModelOption(id: "gemini-3.5-flash", verified: false)]))
         #expect(L10n.$override.withValue(.en) { l.options(for: .summaryModel) }
-            == ["gemini-4-argon (profile default)", "claude-opus-5-5  (Claude Opus 5.5)", "gemini-3.5-flash  ? not verified"])
+            == ["gemini-4-hydrogen (profile default)", "claude-opus-5-5  (Claude Opus 5.5)", "gemini-3.5-flash  ? not verified"])
         _ = l.handle(.right)
         #expect(l.summaryModel == "claude-opus-5-5")
         #expect(l.arguments(for: zoom) == ["--app", "us.zoom.xos", "--profile", "default", "--transcribe", "--summarize",

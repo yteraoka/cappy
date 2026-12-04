@@ -2,7 +2,7 @@ import Foundation
 
 /// 要約に使えるモデルの 1 件（`summary.model` / `--summary-model` に書ける値）
 public struct SummaryModelOption: Equatable, Sendable {
-    /// `summary.model` に書く値（`claude-opus-5-5`、`gemini-4-argon`、`moonshotai.kimi-k3.1` など）
+    /// `summary.model` に書く値（`claude-opus-5-5`、`gemini-4-hydrogen`、`moonshotai.kimi-k3.1` など）
     public var id: String
     /// 表示名（API が返したもの。なければ nil）
     public var name: String?

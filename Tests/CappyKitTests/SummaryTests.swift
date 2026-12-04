@@ -47,7 +47,7 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
         #expect(p.summary.effort == "medium")
         #expect(p.summary.auto)
         #expect(p.summary.maxTokens == 20000)
-        #expect(p.summary.model == "gemini-4-argon")
+        #expect(p.summary.model == "gemini-4-hydrogen")
         #expect(try c.profile(named: "other").summaryProjectID == "llm-project")
         // 録音のみのプロファイルは要約もしない
         #expect(try c.profile(named: "local").summaryProvider == "none")
@@ -395,14 +395,14 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
 
     nonisolated(unsafe) static let okChunks: [[String: Any]] = [
         ["candidates": [["content": ["role": "model", "parts": [["text": "考え中", "thought": true]]]]],
-         "modelVersion": "gemini-4-argon"],
+         "modelVersion": "gemini-4-hydrogen"],
         ["candidates": [["content": ["role": "model", "parts": [["text": "## 概要\n"]]]]]],
         ["candidates": [["content": ["role": "model", "parts": [["text": "予算を決めた。"]]], "finishReason": "STOP"]],
          "usageMetadata": ["promptTokenCount": 900, "candidatesTokenCount": 120, "thoughtsTokenCount": 300]],
     ]
 
     @Test func thinkingConfigPerGeneration() {
-        #expect(GeminiVertexClient.usesThinkingLevel("gemini-4-argon"))
+        #expect(GeminiVertexClient.usesThinkingLevel("gemini-4-hydrogen"))
         #expect(GeminiVertexClient.usesThinkingLevel("gemini-3.5-flash"))
         #expect(GeminiVertexClient.usesThinkingLevel("gemini-3.1-pro-preview"))
         #expect(!GeminiVertexClient.usesThinkingLevel("gemini-2.5-pro"))
@@ -416,15 +416,15 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
     @Test func streamsTextSkippingThoughts() async throws {
         let stub = StubTransport { _ in Self.sse(Self.okChunks) }
         let client = GeminiVertexClient(projectID: "p1", region: "global", auth: StaticToken(), transport: stub, retry: .none)
-        let r = try await client.generate(Self.request, model: "gemini-4-argon")
+        let r = try await client.generate(Self.request, model: "gemini-4-hydrogen")
         #expect(r.text == "## 概要\n予算を決めた。")
         #expect(r.stopReason == "end_turn")
-        #expect(r.model == "gemini-4-argon")
+        #expect(r.model == "gemini-4-hydrogen")
         #expect(r.inputTokens == 900)
         #expect(r.outputTokens == 420)
 
         let call = try #require(stub.calls.first)
-        #expect(call.url == "https://aiplatform.googleapis.com/v1/projects/p1/locations/global/publishers/google/models/gemini-4-argon:streamGenerateContent?alt=sse")
+        #expect(call.url == "https://aiplatform.googleapis.com/v1/projects/p1/locations/global/publishers/google/models/gemini-4-hydrogen:streamGenerateContent?alt=sse")
         #expect(call.headers["x-goog-user-project"] == "p1")
         let body = try #require(try JSONSerialization.jsonObject(with: call.body ?? Data()) as? [String: Any])
         let sys = (body["systemInstruction"] as? [String: Any])?["parts"] as? [[String: Any]]
@@ -478,8 +478,8 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
     @Test func countTokens() async throws {
         let stub = StubTransport { _ in .json(["totalTokens": 31]) }
         let client = GeminiVertexClient(projectID: "p1", region: "eu", auth: StaticToken(), transport: stub, retry: .none)
-        #expect(try await client.countTokens(Self.request, model: "gemini-4-argon") == 31)
-        #expect(stub.calls.first?.url == "https://aiplatform.eu.rep.googleapis.com/v1/projects/p1/locations/eu/publishers/google/models/gemini-4-argon:countTokens")
+        #expect(try await client.countTokens(Self.request, model: "gemini-4-hydrogen") == 31)
+        #expect(stub.calls.first?.url == "https://aiplatform.eu.rep.googleapis.com/v1/projects/p1/locations/eu/publishers/google/models/gemini-4-hydrogen:countTokens")
     }
 
     @Test func routerDispatchesByModelName() async throws {
@@ -488,7 +488,7 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
         }
         let client = VertexSummaryClient(projectID: "p1", region: "global", auth: StaticToken(), transport: stub, retry: .none)
         _ = try await client.generate(Self.request, model: "claude-opus-5-5")
-        _ = try await client.generate(Self.request, model: "gemini-4-argon")
+        _ = try await client.generate(Self.request, model: "gemini-4-hydrogen")
         #expect(stub.calls.map { $0.url.contains("publishers/anthropic") } == [true, false])
         await #expect(throws: CappyError.self) {
             _ = try await client.generate(Self.request, model: "gpt-5")
@@ -502,22 +502,22 @@ final class FakeSummaryClient: SummaryModelClient, @unchecked Sendable {
     }
 
     @Test func geminiModelAndFallbacks() throws {
-        let gemini = try parse("[profiles.default.summary]\nmodel = \"gemini-4-argon\"")
+        let gemini = try parse("[profiles.default.summary]\nmodel = \"gemini-4-hydrogen\"")
         #expect(SummaryModelFamily.of(gemini.summary.model) == .gemini)
-        #expect(gemini.summary.effectiveFallback(for: "gemini-4-argon") == nil)
+        #expect(gemini.summary.effectiveFallback(for: "gemini-4-hydrogen") == nil)
 
         let claude = try parse("[profiles.default.summary]\nmodel = \"claude-opus-5-5\"")
         #expect(claude.summary.effectiveFallback(for: "claude-opus-5-5") == "claude-opus-4-8")
         // --model で上書きしたときは、そのモデルの系統の既定を使う
         #expect(claude.summary.effectiveFallback(for: "gemini-3.5-flash") == nil)
 
-        let explicit = try parse("[profiles.default.summary]\nmodel = \"gemini-4-argon\"\nfallback_model = \"claude-opus-5-5\"")
-        #expect(explicit.summary.effectiveFallback(for: "gemini-4-argon") == "claude-opus-5-5")
+        let explicit = try parse("[profiles.default.summary]\nmodel = \"gemini-4-hydrogen\"\nfallback_model = \"claude-opus-5-5\"")
+        #expect(explicit.summary.effectiveFallback(for: "gemini-4-hydrogen") == "claude-opus-5-5")
         let off = try parse("[profiles.default.summary]\nfallback_model = \"\"")
         #expect(off.summary.effectiveFallback(for: off.summary.model) == nil)
-        // 既定のモデルは Gemini 4 Argon（再試行なし）
+        // 既定のモデルは Gemini 4 Hydrogen（再試行なし）
         let defaults = try parse("[profiles.default]\nlanguage = \"ja-JP\"")
-        #expect(defaults.summary.model == "gemini-4-argon")
+        #expect(defaults.summary.model == "gemini-4-hydrogen")
         #expect(defaults.summary.effectiveFallback(for: defaults.summary.model) == nil)
     }
 

@@ -416,7 +416,7 @@ final class EventLog: @unchecked Sendable {
         try TranscriptRenderer.write(doc, formats: [.json], to: dir, baseName: "live-transcript")
         let client = FakeSummaryClient { SummaryResponse(text: "## 概要\nx", model: $0, stopReason: "end_turn") }
         let outcome = try await Summarizer(store: store, client: client, options: .init(
-            model: "gemini-4-argon", fallbackModel: nil, effort: "high", maxTokens: 32000, language: "ja-JP")).run()
+            model: "gemini-4-hydrogen", fallbackModel: nil, effort: "high", maxTokens: 32000, language: "ja-JP")).run()
         let md = try String(contentsOf: outcome.url, encoding: .utf8)
         #expect(md.contains("リアルタイム文字起こし（live-transcript.json）から作成しました"))
     }

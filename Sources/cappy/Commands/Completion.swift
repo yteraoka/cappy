@@ -97,7 +97,7 @@ enum CompletionCandidates {
 
     /// よく使うモデルと、設定ファイルに書かれたモデル
     static func models() -> [String] {
-        var models = ["gemini-4-argon", "gemini-3.5-flash", "claude-opus-5-5", "claude-opus-4-8",
+        var models = ["gemini-4-hydrogen", "gemini-3.5-flash", "claude-opus-5-5", "claude-opus-4-8",
                       "global.moonshotai.kimi-k3.1", "global.zai.glm-5.3"]
         if let config = try? CappyConfig.load() {
             for p in config.profiles.values {

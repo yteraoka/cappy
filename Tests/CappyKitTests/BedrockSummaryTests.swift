@@ -175,7 +175,7 @@ import Testing
 
     @Test func bedrockRejectsGemini() {
         #expect(throws: CappyError.self) {
-            try parse("[profiles.a.summary]\nprovider = \"aws\"\nmodel = \"gemini-4-argon\"\n")
+            try parse("[profiles.a.summary]\nprovider = \"aws\"\nmodel = \"gemini-4-hydrogen\"\n")
         }
         #expect(throws: CappyError.self) {
             try parse("[profiles.a.summary]\nprovider = \"aws\"\nfallback_model = \"gemini-3.5-flash\"\n")

@@ -27,7 +27,7 @@ import Testing
         }
         if transcript { try "# 文字起こし\n\n自分: こんにちは".write(to: dir.appendingPathComponent("transcript.md"), atomically: true, encoding: .utf8) }
         if summary {
-            var s = SummaryState(provider: "google", model: "gemini-4-argon", region: "global")
+            var s = SummaryState(provider: "google", model: "gemini-4-hydrogen", region: "global")
             s.state = .done
             s.file = "summary.md"
             meta.summary = s
@@ -174,7 +174,7 @@ import Testing
         #expect(!active.canSummarize)
     }
 
-    private func summaryProfile(_ name: String, provider: String = "google", model: String = "gemini-4-argon") -> Profile {
+    private func summaryProfile(_ name: String, provider: String = "google", model: String = "gemini-4-hydrogen") -> Profile {
         var p = Profile(name: name)
         p.summary.provider = provider
         p.summary.model = model
