@@ -107,7 +107,7 @@ public struct SummarySettings: Sendable, Equatable {
 
     public init() {}
 
-    public static let defaultModel = "gemini-4-argon"
+    public static let defaultModel = "gemini-4-hydrogen"
     /// provider = local の既定の URL（Ollama）
     public static let defaultLocalBaseURL = "http://localhost:11434/v1"
     /// provider = aws（Bedrock）で model を省略したときのモデル

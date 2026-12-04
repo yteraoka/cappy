@@ -31,7 +31,7 @@ struct Summarize: AsyncParsableCommand {
     @Argument(help: ArgumentHelp(tr("Session directory", ja: "セッションディレクトリ")), completion: .directory)
     var sessionDir: String?
 
-    @Option(help: ArgumentHelp(tr("Model (default: summary.model of the profile, e.g. gemini-4-argon, claude-opus-5-5, or global.moonshotai.kimi-k3.1 on Bedrock)", ja: "モデル（既定はプロファイルの summary.model。例: gemini-4-argon, claude-opus-5-5、Bedrock なら global.moonshotai.kimi-k3.1）")),
+    @Option(help: ArgumentHelp(tr("Model (default: summary.model of the profile, e.g. gemini-4-hydrogen, claude-opus-5-5, or global.moonshotai.kimi-k3.1 on Bedrock)", ja: "モデル（既定はプロファイルの summary.model。例: gemini-4-hydrogen, claude-opus-5-5、Bedrock なら global.moonshotai.kimi-k3.1）")),
             completion: .custom { _, _, _ in CompletionCandidates.models() })
     var model: String?
 

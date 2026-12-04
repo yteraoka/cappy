@@ -9,7 +9,7 @@ English | [日本語](./tui.ja.md)
 
    Profile         default  (Gemini, ja-JP)
    Operation       Record → transcribe → summarize
-   Summary model   gemini-4-argon (profile default)
+   Summary model   gemini-4-hydrogen (profile default)
    Mic             On
    Auto stop       None (Ctrl-C to stop)
    Session name    weekly-sync

@@ -134,7 +134,7 @@ Sends `transcript.json` to Claude / Gemini on Vertex AI, or to a model on Amazon
 
 | Option | Description |
 | --- | --- |
-| `--model <id>` | Default: `summary.model` of the profile (`gemini-4-argon`, or `claude-opus-5-5` on Bedrock). Models starting with `gemini-` use Gemini and `claude-` use Claude (e.g. `gemini-3.5-flash`, `claude-opus-5-5`). On Bedrock you can also give a Bedrock model ID such as `jp.anthropic.claude-opus-5-5` or `global.moonshotai.kimi-k3.1` |
+| `--model <id>` | Default: `summary.model` of the profile (`gemini-4-hydrogen`, or `claude-opus-5-5` on Bedrock). Models starting with `gemini-` use Gemini and `claude-` use Claude (e.g. `gemini-3.5-flash`, `claude-opus-5-5`). On Bedrock you can also give a Bedrock model ID such as `jp.anthropic.claude-opus-5-5` or `global.moonshotai.kimi-k3.1` |
 | `--effort low\|medium\|high\|xhigh\|max` | Thinking effort. Default: `summary.effort` of the profile (`high`). For Gemini 3 and later it maps to `thinkingLevel` LOW / MEDIUM / HIGH (`xhigh` and `max` are HIGH); for Gemini 2.5 and earlier it is not set and the model's dynamic thinking is used |
 | `--force` | Regenerate even if a summary of the same transcript and prompt exists |
 | `--prompt <name\|path>` | Template for the structure (see "Summary templates" below). Default: `summary.prompt` of the profile, or the built-in `default` |

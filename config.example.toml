@@ -46,7 +46,7 @@ live_model = "gemini-3.5-transcribe-live"  # live transcription with record --li
 # provider = "google"        # google (Vertex AI) / aws (Amazon Bedrock) / none. Default: transcribe.provider
 # project_id = "my-project"  # default: google.project_id
 region = "global"            # google: global / us / eu (us / eu restrict where data is processed, about 10% more expensive)
-model = "gemini-4-argon"     # gemini-* uses Gemini, claude-* uses Claude (e.g. "claude-opus-5-5")
+model = "gemini-4-hydrogen"   # gemini-* uses Gemini, claude-* uses Claude (e.g. "claude-opus-5-5")
 # fallback_model = "claude-opus-4-8"  # model to retry with when the summary is refused (default: claude-opus-4-8 for Claude, no retry for Gemini; "" disables)
 effort = "high"              # low / medium / high / xhigh / max (deeper is more careful but slower and more expensive; Gemini 3+ maps to thinkingLevel LOW / MEDIUM / HIGH)
 # max_tokens = 32000
@@ -58,7 +58,7 @@ auto = false                 # if true, summarize automatically after transcribe
 # [profiles.default.speakers]
 # auto = true                # infer automatically before summarizing (uses a model on the summary cloud; if false, only when you run cappy speakers)
 # me = "Teraoka"             # your own (microphone) name; also a clue for the inference
-# model = "gemini-4-argon"   # model to infer with (default: summary.model)
+# model = "gemini-4-hydrogen" # model to infer with (default: summary.model)
 # effort = "low"             # low / medium / high / xhigh / max
 
 # Screenshots while recording (s key / cappy shot)

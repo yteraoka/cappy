@@ -46,7 +46,7 @@ live_model = "gemini-3.5-transcribe-live"  # provider = "google" での record -
 # provider = "google"        # google（Vertex AI）/ aws（Amazon Bedrock）/ none。省略時は transcribe.provider と同じ
 # project_id = "my-project"  # 省略時は google.project_id
 region = "global"            # google: global / us / eu（us・eu はデータの処理地域を限定できるが約 10% 高い）
-model = "gemini-4-argon"     # gemini- で始まれば Gemini、claude- で始まれば Claude（例: "claude-opus-5-5"）
+model = "gemini-4-hydrogen"   # gemini- で始まれば Gemini、claude- で始まれば Claude（例: "claude-opus-5-5"）
 # fallback_model = "claude-opus-4-8"  # 要約を拒否されたときに再試行するモデル（省略時: Claude なら claude-opus-4-8、Gemini なら再試行しない。"" で再試行しない）
 effort = "high"              # low / medium / high / xhigh / max（深いほど丁寧だが遅く高い。Gemini 3 以降は thinkingLevel の LOW / MEDIUM / HIGH に対応）
 # max_tokens = 32000
@@ -58,7 +58,7 @@ auto = false                 # true なら transcribe の後に自動で要約�
 # [profiles.default.speakers]
 # auto = true                # 要約の前に自動で推定する（要約と同じクラウドのモデルを使う。false なら cappy speakers を実行したときだけ）
 # me = "寺岡"                # 自分（マイク）の名前。推定の手がかりにもなる
-# model = "gemini-4-argon"   # 推定に使うモデル（省略時は summary.model）
+# model = "gemini-4-hydrogen" # 推定に使うモデル（省略時は summary.model）
 # effort = "low"             # low / medium / high / xhigh / max
 
 # 録音中のスクリーンショット（s キー / cappy shot）

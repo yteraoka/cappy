@@ -40,7 +40,7 @@ A profile is made of these tables:
 | | `provider = "google"` | `provider = "aws"` | `provider = "azure"` | `provider = "local"` ([on this Mac](./local.md)) |
 | --- | --- | --- | --- | --- |
 | Transcription | `model = "gemini-*"`: Gemini on Vertex AI (default `gemini-3.5-transcribe`)<br>other models (`chirp_3`, ...): Speech-to-Text v2 | Amazon Transcribe | MAI-Transcribe on Azure Speech (default `MAI-Transcribe-2.5`) | `model = "whisperkit"` (default): WhisperKit<br>`model = "apple"`: Apple SpeechTranscriber (macOS 26 or later) |
-| Summary | Claude / Gemini on Vertex AI (default `gemini-4-argon`) | Claude and other models on Amazon Bedrock (default `claude-opus-5-5`) | not available (set `summary.provider` to another one) | A local LLM server (Ollama, LM Studio, ...; `model` is required) |
+| Summary | Claude / Gemini on Vertex AI (default `gemini-4-hydrogen`) | Claude and other models on Amazon Bedrock (default `claude-opus-5-5`) | not available (set `summary.provider` to another one) | A local LLM server (Ollama, LM Studio, ...; `model` is required) |
 
 ```toml
 [profiles.default]
@@ -56,7 +56,7 @@ model = "gemini-3.5-transcribe"
 
 [profiles.default.summary]
 provider = "google"
-model = "gemini-4-argon"
+model = "gemini-4-hydrogen"
 ```
 
 `summary.provider` defaults to `transcribe.provider` (`none` when it is `azure`). In `[transcribe]`, `model`, `location` and `chunk_minutes` apply to the service of `model` (Gemini, Speech-to-Text or Azure), and the other settings (`diarization`, `word_timestamps`, `max_speakers`, ...) apply to every service that has them, so `cappy transcribe --model chirp_3` or `--provider aws` keep working with the defaults of that service.

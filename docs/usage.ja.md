@@ -134,7 +134,7 @@ cappy completion zsh > ~/.zfunc/_cappy
 
 | オプション | 説明 |
 | --- | --- |
-| `--model <id>` | 既定はプロファイルの `summary.model`（`gemini-4-argon`、Bedrock なら `claude-opus-5-5`）。`gemini-` で始まれば Gemini、`claude-` で始まれば Claude（例: `gemini-3.5-flash`、`claude-opus-5-5`）。Bedrock では `jp.anthropic.claude-opus-5-5` のような Bedrock のモデル ID も指定できます |
+| `--model <id>` | 既定はプロファイルの `summary.model`（`gemini-4-hydrogen`、Bedrock なら `claude-opus-5-5`）。`gemini-` で始まれば Gemini、`claude-` で始まれば Claude（例: `gemini-3.5-flash`、`claude-opus-5-5`）。Bedrock では `jp.anthropic.claude-opus-5-5` のような Bedrock のモデル ID も指定できます |
 | `--effort low\|medium\|high\|xhigh\|max` | 思考の深さ。既定はプロファイルの `summary.effort`（`high`）。Gemini 3 以降では `thinkingLevel` の LOW / MEDIUM / HIGH（`xhigh` と `max` は HIGH）に対応させ、Gemini 2.5 以前では指定せずモデルの動的な思考に任せます |
 | `--force` | 同じ文字起こし・依頼文から作った要約があっても作り直す |
 | `--prompt <name\|path>` | 構成のテンプレート（下の「要約のテンプレート」）。既定はプロファイルの `summary.prompt`、なければ組み込みの `default` |

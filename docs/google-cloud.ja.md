@@ -29,7 +29,7 @@ gcloud projects add-iam-policy-binding my-project \
   --member="user:you@example.com" --role="roles/aiplatform.user"
 ```
 
-- 既定のモデル（`gemini-4-argon`）は、Vertex AI API の有効化と上の権限だけで使えます。
+- 既定のモデル（`gemini-4-hydrogen`）は、Vertex AI API の有効化と上の権限だけで使えます。
 - Claude（`model = "claude-opus-5-5"` など）を使う場合は、Google Cloud コンソールの Model Garden で「Claude Opus 5.5」を開き、利用を有効にしてください（初回のみ。利用規約への同意が必要です）。
 - 既定はグローバルエンドポイント（`region = "global"`）です。データの処理地域を限定したい場合は `us` / `eu`（マルチリージョン）を指定します。使えるエンドポイントはモデルごとに異なるので、Model Garden のモデルの説明で確認してください（新しい Claude モデルは単一リージョンのエンドポイントでは提供されていません）。
 - 課金は Google Cloud から請求されます（[料金](https://cloud.google.com/vertex-ai/generative-ai/pricing#claude-models)）。使ったトークン数は `session.json` の `summary.input_tokens` / `output_tokens` で確認できます。
