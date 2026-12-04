@@ -31,7 +31,7 @@ enum TranscribeRunner {
             throw CappyError.usage(tr("Invalid --model: \(m) (whisperkit / apple with provider local)", ja: "--model が不正です: \(m)（provider が local なら whisperkit / apple）"))
         }
         if request.model != nil && service == .amazon {
-            throw CappyError.usage(tr("--model can be used only with provider google (Amazon Transcribe has no model to choose)", ja: "--model は provider が google のときだけ使えます（Amazon Transcribe にはモデルの選択がありません）"))
+            throw CappyError.usage(tr("--model can be used only with provider google or azure (Amazon Transcribe has no model to choose)", ja: "--model は provider が google か azure のときだけ使えます（Amazon Transcribe にはモデルの選択がありません）"))
         }
         let provider = try ProviderFactory.make(service: service, profile: profile, model: model)
         let gemini = service == .gemini
@@ -62,6 +62,18 @@ enum TranscribeRunner {
                 cleanup: (profile.aws?.deleteRemoteAfter ?? true) && !request.keepRemote,
                 force: request.force,
                 location: aws.region)
+        } else if let azure = provider as? AzureTranscribeProvider {
+            // 音声はリクエストに直接入れて送るため、クラウドに消すものは残らない
+            opts = Transcriber.Options(
+                language: request.language ?? profile.language,
+                mix: request.mix,
+                formats: request.formats,
+                diarization: profile.azureTranscribe.diarization,
+                wordTimestamps: profile.azureTranscribe.wordTimestamps,
+                maxSpeakers: profile.azureTranscribe.maxSpeakers,
+                cleanup: false,
+                force: request.force,
+                location: azure.endpoint.host)
         } else {
             opts = Transcriber.Options(
                 language: request.language ?? profile.language,

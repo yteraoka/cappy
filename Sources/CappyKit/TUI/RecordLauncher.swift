@@ -127,11 +127,11 @@ public enum LaunchOperation: String, CaseIterable, Sendable {
     var isLive: Bool { self == .live || self == .liveSummarize }
 
     /// プロファイルで使える操作（文字起こし・要約のプロバイダが none なら除く。
-    /// provider = local ではリアルタイム文字起こしがまだ使えないので除く）
+    /// provider = local・azure ではリアルタイム文字起こしが使えないので除く）
     public static func available(for profile: Profile) -> [LaunchOperation] {
         if profile.provider == "none" { return [.record] }
         let canSummarize = profile.summaryProvider != "none"
-        let canLive = !profile.transcriptionService.isLocal
+        let canLive = profile.supportsLive
         return allCases.filter { (canSummarize || !$0.summarizes) && (canLive || !$0.isLive) }
     }
 

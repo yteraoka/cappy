@@ -61,7 +61,7 @@ cappy completion zsh > ~/.zfunc/_cappy
 | `--duration 90m` | Stop automatically after this duration (`1h30m`, `45s`, ... also work) |
 | `--wait` | Wait until the target starts playing audio |
 | `--transcribe` (`--mix`, `--format`) | Transcribe after recording |
-| `--live` | Transcribe in real time while recording (`transcribe.live_model` with Gemini, or Amazon Transcribe Streaming when `transcribe.provider = "aws"`). Shows final results and saves them to `live-transcript.{md,json,srt}` |
+| `--live` | Transcribe in real time while recording (`transcribe.live_model` with Gemini, or Amazon Transcribe Streaming when `transcribe.provider = "aws"`; not available with `azure`). Shows final results and saves them to `live-transcript.{md,json,srt}` |
 | `--summarize` / `--no-summarize` | Summarize after `--transcribe` / `--live` (default: `summary.auto` of the profile) |
 | `--summary-model <id>` | Model for the summary (default: `summary.model` of the profile; same values as `summarize --model`) |
 | `--summary-prompt <name\|path>` | Template for the summary (default: `summary.prompt` of the profile; same values as `summarize --prompt`) |
@@ -119,8 +119,8 @@ Keep slides and other material shared in the meeting, on the same timeline as th
 
 | Option | Description |
 | --- | --- |
-| `--provider google\|aws\|none` | Cloud to transcribe with. Default: `transcribe.provider` of the profile (`google`) |
-| `--model <id>` | With `google`: `gemini-*` uses Gemini on Vertex AI, other models (e.g. `chirp_3`) use Speech-to-Text v2. Default: `transcribe.model` of the profile (`gemini-3.5-transcribe`) |
+| `--provider google\|aws\|azure\|local\|none` | Cloud to transcribe with. Default: `transcribe.provider` of the profile (`google`) |
+| `--model <id>` | With `google`: `gemini-*` uses Gemini on Vertex AI, other models (e.g. `chirp_3`) use Speech-to-Text v2. With `azure`: the MAI-Transcribe model (e.g. `MAI-Transcribe-2`). Default: `transcribe.model` of the profile (`gemini-3.5-transcribe`, or `MAI-Transcribe-2.5` with `azure`) |
 | `--language ja-JP` | Default: `language` of the profile |
 | `--mix` | Send a single mix of the two tracks. About half the billed audio, but you and the remote side can no longer be told apart |
 | `--format md,json,srt` | Output formats |

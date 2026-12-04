@@ -61,7 +61,7 @@ cappy completion zsh > ~/.zfunc/_cappy
 | `--duration 90m` | 指定時間で自動停止（`1h30m`、`45s` なども可） |
 | `--wait` | 対象が音声を出し始めるまで待つ |
 | `--transcribe` (`--mix`, `--format`) | 録音後に続けて文字起こしする |
-| `--live` | 録音しながらリアルタイムで文字起こしする（Gemini の `transcribe.live_model`。`transcribe.provider = "aws"` なら Amazon Transcribe Streaming）。確定した発言を表示し、`live-transcript.{md,json,srt}` に保存する |
+| `--live` | 録音しながらリアルタイムで文字起こしする（Gemini の `transcribe.live_model`。`transcribe.provider = "aws"` なら Amazon Transcribe Streaming。`azure` では使えない）。確定した発言を表示し、`live-transcript.{md,json,srt}` に保存する |
 | `--summarize` / `--no-summarize` | `--transcribe` / `--live` の後に続けて要約する（既定はプロファイルの `summary.auto`） |
 | `--summary-model <id>` | 要約に使うモデル（既定はプロファイルの `summary.model`。`summarize --model` と同じ値） |
 | `--summary-prompt <name\|path>` | 要約のテンプレート（既定はプロファイルの `summary.prompt`。`summarize --prompt` と同じ値） |
@@ -119,8 +119,8 @@ cappy completion zsh > ~/.zfunc/_cappy
 
 | オプション | 説明 |
 | --- | --- |
-| `--provider google\|aws\|none` | 文字起こしに使うクラウド。既定はプロファイルの `transcribe.provider`（`google`） |
-| `--model <id>` | `google` のとき、`gemini-*` なら Vertex AI の Gemini、それ以外（`chirp_3` など）なら Speech-to-Text v2。既定はプロファイルの `transcribe.model`（`gemini-3.5-transcribe`） |
+| `--provider google\|aws\|azure\|local\|none` | 文字起こしに使うクラウド。既定はプロファイルの `transcribe.provider`（`google`） |
+| `--model <id>` | `google` のとき、`gemini-*` なら Vertex AI の Gemini、それ以外（`chirp_3` など）なら Speech-to-Text v2。`azure` のときは MAI-Transcribe のモデル（`MAI-Transcribe-2` など）。既定はプロファイルの `transcribe.model`（`gemini-3.5-transcribe`、`azure` なら `MAI-Transcribe-2.5`） |
 | `--language ja-JP` | 既定はプロファイルの `language` |
 | `--mix` | 2 トラックをミックスした 1 本で送る。課金対象は約半分になるが、自分と相手の区別は失われる |
 | `--format md,json,srt` | 出力形式 |

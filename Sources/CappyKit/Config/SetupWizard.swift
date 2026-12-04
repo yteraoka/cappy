@@ -3,7 +3,7 @@ import Foundation
 /// `cappy init` で決めた設定（1 プロファイル分）
 public struct SetupAnswers: Equatable, Sendable {
     public var profileName = "default"
-    /// 文字起こしのクラウド: google / aws / local / none
+    /// 文字起こしのクラウド: google / aws / azure / local / none
     public var provider = "google"
     /// provider = google のモデル（gemini-* なら Gemini、それ以外は Speech-to-Text）
     public var transcribeModel: String?
@@ -17,6 +17,8 @@ public struct SetupAnswers: Equatable, Sendable {
     public var awsRegion: String?
     /// provider = aws の S3 バケット
     public var awsBucket: String?
+    /// provider = azure の Speech リソースのエンドポイント
+    public var azureEndpoint: String?
     /// 要約のクラウド: google / aws / local / none
     public var summaryProvider = "none"
     public var summaryModel: String?
@@ -49,6 +51,7 @@ public enum SetupConfigFile {
         section(base + ".google", [("project_id", a.googleProjectID.map(quote)), ("bucket", a.googleBucket.map(quote))])
         section(base + ".aws", [("profile", a.awsProfile.map(quote)), ("region", a.awsRegion.map(quote)),
                                 ("bucket", a.awsBucket.map(quote))])
+        section(base + ".azure", [("endpoint", a.azureEndpoint.map(quote))])
         section(base + ".transcribe", [("provider", quote(a.provider)), ("model", a.transcribeModel.map(quote)),
                                        ("location", a.transcribeLocation.map(quote))])
         if a.provider != "none" {
@@ -71,7 +74,8 @@ public enum SetupConfigFile {
             return """
             # cappy config (created by `cappy init` on \(f.string(from: date)))
             # All settings are described in config.example.toml: https://github.com/yteraoka/cappy
-            # Do not write credentials here (Google uses Application Default Credentials, AWS uses ~/.aws profiles)
+            # Do not write credentials here (Google uses Application Default Credentials, AWS uses ~/.aws profiles,
+            # Azure uses AZURE_SPEECH_KEY, the keychain or the Azure CLI)
 
             \(profile)
             """
@@ -238,6 +242,7 @@ public struct SetupWizard {
             ("google", tr("Google Cloud (Gemini on Vertex AI, or Speech-to-Text)", ja: "Google Cloud（Vertex AI の Gemini、または Speech-to-Text）")),
             ("aws", tr("AWS (Amazon Transcribe)", ja: "AWS（Amazon Transcribe）")),
             ("local", tr("This Mac (WhisperKit or Apple SpeechTranscriber; nothing is sent outside)", ja: "この Mac（WhisperKit または Apple の SpeechTranscriber。外部には送信しない）")),
+            ("azure", tr("Azure (MAI-Transcribe on Azure Speech)", ja: "Azure（Azure Speech の MAI-Transcribe）")),
             ("none", tr("None: record only, nothing is sent outside", ja: "使わない: 録音だけ行い、外部には送信しない")),
         ], default: "google")
         a.language = try ask(tr("Meeting language (e.g. ja-JP, en-US)", ja: "会議の言語（例: ja-JP, en-US）"),
@@ -268,6 +273,8 @@ public struct SetupWizard {
                 engines.append((value: "apple", label: tr("Apple SpeechTranscriber (built into macOS 26)", ja: "Apple の SpeechTranscriber（macOS 26 に内蔵）")))
             }
             a.transcribeModel = try choose(tr("Speech recognition on this Mac", ja: "この Mac で使う音声認識"), engines, default: "whisperkit")
+        case "azure":
+            try askAzure(&a)
         default:
             break
         }
@@ -279,7 +286,7 @@ public struct SetupWizard {
                 ("aws", tr("AWS (Claude and other models on Amazon Bedrock)", ja: "AWS（Amazon Bedrock の Claude など）")),
                 ("local", tr("A local LLM server on this Mac (Ollama, LM Studio, ...)", ja: "この Mac の LLM サーバー（Ollama・LM Studio など）")),
                 ("none", tr("No summary", ja: "要約しない")),
-            ], default: a.provider)
+            ], default: a.provider == "azure" ? "none" : a.provider)
             switch a.summaryProvider {
             case "google":
                 if a.googleProjectID == nil { try askGoogleProject(&a) }
@@ -363,6 +370,14 @@ public struct SetupWizard {
             a.awsBucket = try ask(tr("S3 bucket to hold the audio temporarily (create it in advance in the same Region)", ja: "音声を一時的に置く S3 バケット（同じリージョンに事前に作成しておく）"),
                                   default: nil, transform: { Self.stripScheme($0, "s3://") }, validate: Self.validBucket)
         }
+    }
+
+    private func askAzure(_ a: inout SetupAnswers) throws {
+        a.azureEndpoint = try ask(tr("Endpoint of the Speech (Foundry) resource (https://<resource>.cognitiveservices.azure.com)", ja: "Speech（Foundry）リソースのエンドポイント（https://<リソース名>.cognitiveservices.azure.com）"),
+                                  default: nil, validate: Self.validAzureEndpoint)
+        let host = URL(string: a.azureEndpoint ?? "")?.host ?? "<host>"
+        io.write(tr("  The resource key is read from \(AzureSettings.apiKeyVariable) or the keychain; store it with:\n    security add-generic-password -s \(AzureSettings.keychainService) -a \(host) -w\n  Without a key, a Microsoft Entra ID token from the Azure CLI (`az login`) is used.\n",
+                    ja: "  リソースのキーは \(AzureSettings.apiKeyVariable) かキーチェーンから読みます。次のコマンドで保存できます:\n    security add-generic-password -s \(AzureSettings.keychainService) -a \(host) -w\n  キーがなければ Azure CLI（`az login`）の Microsoft Entra ID のトークンを使います。\n"))
     }
 
     private func effectiveAWSRegion(_ a: SetupAnswers) -> String {
@@ -472,6 +487,13 @@ public struct SetupWizard {
     static func validAWSRegion(_ s: String) -> String? {
         s.range(of: "^[a-z]{2}(-[a-z]+)+-[0-9]+$", options: .regularExpression) == nil
             ? tr("Enter a Region name such as ap-northeast-1", ja: "ap-northeast-1 のようなリージョン名を入力してください") : nil
+    }
+
+    static func validAzureEndpoint(_ s: String) -> String? {
+        guard let u = URL(string: s), u.scheme == "https", let host = u.host, !host.isEmpty else {
+            return tr("Enter a URL such as https://<resource>.cognitiveservices.azure.com", ja: "https://<リソース名>.cognitiveservices.azure.com のような URL を入力してください")
+        }
+        return nil
     }
 
     static func validBucket(_ s: String) -> String? {

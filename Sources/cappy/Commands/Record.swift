@@ -366,6 +366,10 @@ struct Record: AsyncParsableCommand {
             throw CappyError.usage(tr("--live is not available yet with transcribe.provider = local in profile \(profile.name)", ja: "プロファイル \(profile.name) の transcribe.provider が local のため、--live はまだ使えません"),
                                    hint: tr("Record without --live; the transcription after recording runs on this Mac", ja: "--live を付けずに録音してください。録音後の文字起こしはこの Mac で行います"))
         }
+        guard profile.supportsLive else {
+            throw CappyError.usage(tr("--live is not available with transcribe.provider = \"\(profile.provider)\" (profile \(profile.name))", ja: "transcribe.provider = \"\(profile.provider)\"（プロファイル \(profile.name)）では --live は使えません"),
+                                   hint: tr("Record without --live and transcribe afterwards, or use a profile whose provider is google or aws", ja: "--live なしで録音して後から文字起こしするか、provider が google か aws のプロファイルを使ってください"))
+        }
         if profile.provider == "aws" {
             let aws = profile.aws ?? AWSSettings()
             let credentials = try AWSCredentialsProvider.resolve(profile: aws.profile, region: aws.region)

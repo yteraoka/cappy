@@ -417,6 +417,7 @@ public struct SessionBrowser: Sendable {
             let service: String
             switch p.transcriptionService {
             case .amazon: service = "Amazon Transcribe"
+            case .azure: service = "Azure" + ", \(p.azureTranscribe.model)"
             case .gemini: service = "Gemini" + (p.transcribeModel.map { ", \($0)" } ?? "")
             case .whisperKit, .apple: service = p.transcriptionService.displayName + tr(", on this Mac", ja: "、この Mac で")
             default: service = "Speech-to-Text" + (p.transcribeModel.map { ", \($0)" } ?? "")
