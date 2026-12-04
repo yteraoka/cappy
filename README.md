@@ -4,7 +4,7 @@ English | [日本語](./README.ja.md)
 
 cappy is a macOS CLI that records a meeting app's audio (the remote side) and your microphone (you) as separate tracks, without a virtual audio device, then transcribes and summarizes the meeting.
 
-- Transcription: Gemini on Vertex AI (`gemini-4-transcribe`, the default), Google Speech-to-Text v2 (chirp_3), Amazon Transcribe, MAI-Transcribe on Azure Speech (`MAI-Transcribe-2.5`), or on this Mac with WhisperKit / Apple SpeechTranscriber (speaker diarization with SpeakerKit)
+- Transcription: Gemini on Vertex AI (`gemini-3.5-transcribe`, the default), Google Speech-to-Text v2 (chirp_3), Amazon Transcribe, MAI-Transcribe on Azure Speech (`MAI-Transcribe-2.5`), or on this Mac with WhisperKit / Apple SpeechTranscriber (speaker diarization with SpeakerKit)
 - Summary: Claude / Gemini on Vertex AI, models on Amazon Bedrock (Claude, Kimi K3.1, GLM-5.3, ...), or a local LLM server (Ollama, LM Studio, ...)
 - Live transcription while recording: the Vertex AI Live API (`gemini-3.5-transcribe-live`), Amazon Transcribe Streaming
 

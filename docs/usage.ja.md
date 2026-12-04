@@ -120,7 +120,7 @@ cappy completion zsh > ~/.zfunc/_cappy
 | オプション | 説明 |
 | --- | --- |
 | `--provider google\|aws\|azure\|local\|none` | 文字起こしに使うクラウド。既定はプロファイルの `transcribe.provider`（`google`） |
-| `--model <id>` | `google` のとき、`gemini-*` なら Vertex AI の Gemini、それ以外（`chirp_3` など）なら Speech-to-Text v2。`azure` のときは MAI-Transcribe のモデル（`MAI-Transcribe-2` など）。既定はプロファイルの `transcribe.model`（`gemini-4-transcribe`、`azure` なら `MAI-Transcribe-2.5`） |
+| `--model <id>` | `google` のとき、`gemini-*` なら Vertex AI の Gemini、それ以外（`chirp_3` など）なら Speech-to-Text v2。`azure` のときは MAI-Transcribe のモデル（`MAI-Transcribe-2` など）。既定はプロファイルの `transcribe.model`（`gemini-3.5-transcribe`、`azure` なら `MAI-Transcribe-2.5`） |
 | `--language ja-JP` | 既定はプロファイルの `language` |
 | `--mix` | 2 トラックをミックスした 1 本で送る。課金対象は約半分になるが、自分と相手の区別は失われる |
 | `--format md,json,srt` | 出力形式 |

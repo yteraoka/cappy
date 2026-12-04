@@ -39,7 +39,7 @@ cappy init --profile aws    # 別のプロファイルを追加する
 
 | | `provider = "google"` | `provider = "aws"` | `provider = "azure"` | `provider = "local"`（[この Mac で](./local.ja.md)） |
 | --- | --- | --- | --- | --- |
-| 文字起こし | `model = "gemini-*"`: Vertex AI の Gemini（既定 `gemini-4-transcribe`）<br>それ以外（`chirp_3` など）: Speech-to-Text v2 | Amazon Transcribe | Azure Speech の MAI-Transcribe（既定 `MAI-Transcribe-2.5`） | `model = "whisperkit"`（既定）: WhisperKit<br>`model = "apple"`: Apple SpeechTranscriber（macOS 26 以降） |
+| 文字起こし | `model = "gemini-*"`: Vertex AI の Gemini（既定 `gemini-3.5-transcribe`）<br>それ以外（`chirp_3` など）: Speech-to-Text v2 | Amazon Transcribe | Azure Speech の MAI-Transcribe（既定 `MAI-Transcribe-2.5`） | `model = "whisperkit"`（既定）: WhisperKit<br>`model = "apple"`: Apple SpeechTranscriber（macOS 26 以降） |
 | 要約 | Vertex AI の Claude / Gemini（既定 `gemini-4-hydrogen`） | Amazon Bedrock の Claude など（既定 `claude-opus-5-5`） | 使えない（`summary.provider` で別のものを指定） | 手元の LLM サーバー（Ollama・LM Studio など。`model` は必須） |
 
 ```toml
@@ -52,7 +52,7 @@ bucket = "my-cappy-bucket"
 
 [profiles.default.transcribe]
 provider = "google"
-model = "gemini-4-transcribe"
+model = "gemini-3.5-transcribe"
 
 [profiles.default.summary]
 provider = "google"
