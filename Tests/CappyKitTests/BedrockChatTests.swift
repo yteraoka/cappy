@@ -19,6 +19,7 @@ import Testing
         #expect(BedrockModels.modelID("global.zai.glm-5.3", routing: "jp") == "global.zai.glm-5.3")
         #expect(BedrockModels.modelID("zai.glm-5.3", routing: "us-east-1") == "zai.glm-5.3")
         #expect(BedrockModels.modelID("claude-opus-5-5", routing: "jp") == "jp.anthropic.claude-opus-5-5")
+        #expect(BedrockModels.modelID("claude-opus-5-5", routing: "global") == "global.anthropic.claude-opus-5-5")
         #expect(BedrockModels.modelID("claude-opus-5-5", routing: "eu-west-2") == "anthropic.claude-opus-5-5")
         #expect(BedrockModels.modelID("us.anthropic.claude-opus-5-5", routing: "jp") == "us.anthropic.claude-opus-5-5")
     }

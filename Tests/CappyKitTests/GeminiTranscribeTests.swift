@@ -31,6 +31,9 @@ import Testing
         """)
         #expect(p.gemini.location == "us")
         #expect(p.gemini.chunkSeconds == 600)
+        // location は Speech-to-Text にも当てるが、chunk_minutes は Gemini だけ
+        #expect(p.google.location == "us")
+        #expect(p.google.chunkMinutes == nil)
         #expect(!p.gemini.diarization)
         #expect(p.gemini.customVocabulary == ["cappy", "Vertex AI"])
         #expect(throws: CappyError.self) { _ = try parse("[profiles.default.transcribe]\nchunk_minutes = 20") }
@@ -177,7 +180,6 @@ import Testing
     @Test func resumesCompletedChunks() async throws {
         // 1 分ごとに分割される 61 秒の音声（2 分割）
         let track = try makeTrack(seconds: 61)
-        let failSecond = Counter()
         let attempt = AttemptFlag()
         let stub = StubTransport { call in
             if call.uploadedFile != nil { return .json([:]) }
@@ -185,7 +187,6 @@ import Testing
                 .flatMap { ($0["contents"] as? [[String: Any]])?.first?["parts"] as? [[String: Any]] }?.first?["fileData"]
                 as? [String: Any])?["fileUri"] as? String ?? ""
             if uri.hasSuffix("-001.flac") && !attempt.second {
-                _ = failSecond.next()
                 return .json(["error": ["code": 400, "message": "bad audio", "status": "INVALID_ARGUMENT"]], status: 400)
             }
             return Self.transcript(uri.hasSuffix("-000.flac") ? "前半" : "後半", at: 1)

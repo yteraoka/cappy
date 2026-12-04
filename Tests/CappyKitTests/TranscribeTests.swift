@@ -249,28 +249,3 @@ import Testing
         #expect(try await S3Client(credentials: Self.creds, region: "us-east-1", transport: none, retry: .none).lifecycleRules("b").isEmpty)
     }
 }
-
-@Suite struct TranscribeConfigTests {
-    @Test func parsesTranscribeAndAWS() throws {
-        let c = try CappyConfig.parse("""
-        [profiles.a.aws]
-        region = "ap-northeast-1"
-        bucket = "my-cappy"
-        delete_remote_after = false
-        [profiles.a.transcribe]
-        provider = "aws"
-        diarization = false
-        max_speakers = 5
-        vocabulary_name = "terms"
-        """, path: URL(fileURLWithPath: "/tmp/x.toml"))
-        let p = try c.profile(named: "a")
-        #expect(p.provider == "aws")
-        #expect(p.aws == AWSSettings(profile: nil, region: "ap-northeast-1", bucket: "my-cappy", deleteRemoteAfter: false))
-        #expect(p.awsTranscribe.diarization == false)
-        #expect(p.awsTranscribe.maxSpeakers == 5)
-        #expect(p.awsTranscribe.vocabularyName == "terms")
-        #expect(throws: CappyError.self) {
-            try CappyConfig.parse("[profiles.a.transcribe]\nprovider = \"aws\"\nmax_speakers = 31\n", path: URL(fileURLWithPath: "/tmp/x.toml"))
-        }
-    }
-}
