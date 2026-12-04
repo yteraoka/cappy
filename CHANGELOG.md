@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.13.1](https://github.com/yteraoka/cappy/compare/v0.13.0...v0.13.1) - 2026-12-04
+
+- Azure Speech の MAI-Transcribe（MAI-Transcribe-2.5）で文字起こしできるようにする by @yteraoka in https://github.com/yteraoka/cappy/pull/60
+- テストの重複と的外れな検査を整理し、小さな非効率を直す by @yteraoka in https://github.com/yteraoka/cappy/pull/59
+- 要約の既定モデルを gemini-4-hydrogen にする by @yteraoka in https://github.com/yteraoka/cappy/pull/62
+
 ## [v0.13.0](https://github.com/yteraoka/cappy/compare/v0.12.0...v0.13.0) - 2026-11-26
 
 - Ollama で qwen3.5:9b と gemma4:12b を使う手順を例として書く by @yteraoka in https://github.com/yteraoka/cappy/pull/55
