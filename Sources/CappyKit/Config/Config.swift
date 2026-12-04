@@ -169,6 +169,8 @@ public enum TranscriptionService: String, Sendable {
     case whisperKit
     /// 端末内の Apple SpeechTranscriber（provider = local、model = apple）
     case apple
+    /// Azure Speech の MAI-Transcribe（provider = azure）
+    case azure
     case none
 
     /// 端末内で完結するか
@@ -182,6 +184,7 @@ public enum TranscriptionService: String, Sendable {
         case .amazon: return "Amazon Transcribe"
         case .whisperKit: return "WhisperKit"
         case .apple: return "Apple SpeechTranscriber"
+        case .azure: return "Azure MAI-Transcribe"
         case .none: return "none"
         }
     }
@@ -207,7 +210,7 @@ public struct ScreenshotSettings: Sendable, Equatable {
 
 public struct Profile: Sendable, Equatable {
     public var name: String
-    /// 文字起こしのクラウド: google / aws / none
+    /// 文字起こしのクラウド: google / aws / azure / none
     public var provider: String = "google"
     /// transcribe.model（nil なら既定のモデル。google なら gemini-3.5-transcribe）
     public var transcribeModel: String?
@@ -225,6 +228,10 @@ public struct Profile: Sendable, Equatable {
     public var aws: AWSSettings?
     /// Amazon Transcribe（provider = aws）
     public var awsTranscribe = TranscribeSettings()
+    /// [profiles.<name>.azure] があるときだけ設定される
+    public var azure: AzureSettings?
+    /// Azure Speech の MAI-Transcribe（provider = azure）
+    public var azureTranscribe = AzureTranscribeSettings()
     /// 録音中のスクリーンショット
     public var screenshot = ScreenshotSettings()
     /// 端末内での文字起こし（provider = local）
@@ -232,8 +239,11 @@ public struct Profile: Sendable, Equatable {
 
     public init(name: String) { self.name = name }
 
-    /// 実際に使う要約のクラウド（google / aws / none）。省略時は文字起こしと同じ
-    public var summaryProvider: String { summary.provider ?? provider }
+    /// 実際に使う要約のクラウド（google / aws / none）。省略時は文字起こしと同じ（azure は要約に対応しないため none）
+    public var summaryProvider: String { summary.provider ?? (provider == "azure" ? "none" : provider) }
+
+    /// record --live に対応しているか（azure はリアルタイム文字起こしに対応しない）
+    public var supportsLive: Bool { provider == "google" || provider == "aws" }
 
     /// 文字起こしに使うサービス
     public var transcriptionService: TranscriptionService { Self.transcriptionService(provider: provider, model: transcribeModel) }
@@ -244,6 +254,7 @@ public struct Profile: Sendable, Equatable {
         case "google": return (model ?? GeminiSettings().model).hasPrefix("gemini") ? .gemini : .speech
         case "aws": return .amazon
         case "local": return model?.lowercased() == LocalTranscribeSettings.LocalEngine.apple.rawValue ? .apple : .whisperKit
+        case "azure": return .azure
         default: return .none
         }
     }
@@ -343,7 +354,8 @@ public struct CappyConfig: Sendable {
                         throw CappyError.usage(tr("Invalid \(tctx).model: \(v) (whisperkit / apple with provider = \"local\")", ja: "\(tctx).model が不正です: \(v)（provider = \"local\" では whisperkit / apple）"))
                     }
                     p.local.engine = e
-                default: throw googleOnly("model")
+                case .azure: p.azureTranscribe.model = v
+                default: throw CappyError.usage(tr("\(tctx).model can be set only with provider = \"google\", \"azure\" or \"local\"", ja: "\(tctx).model は provider = \"google\"・\"azure\"・\"local\" のときだけ指定できます"))
                 }
             } else if service.isLocal {
                 p.local.engine = .whisperKit
@@ -361,7 +373,10 @@ public struct CappyConfig: Sendable {
                     guard (1...15).contains(v) else { throw CappyError.usage(tr("\(tctx).chunk_minutes must be between 1 and 15 for Gemini", ja: "Gemini では \(tctx).chunk_minutes は 1〜15 にしてください")) }
                     p.gemini.chunkMinutes = v
                 case .speech: p.google.chunkMinutes = v
-                default: throw googleOnly("chunk_minutes")
+                case .azure:
+                    guard (1...120).contains(v) else { throw CappyError.usage(tr("\(tctx).chunk_minutes must be between 1 and 120 for Azure", ja: "Azure では \(tctx).chunk_minutes は 1〜120 にしてください")) }
+                    p.azureTranscribe.chunkMinutes = v
+                default: throw CappyError.usage(tr("\(tctx).chunk_minutes can be set only with provider = \"google\" or \"azure\"", ja: "\(tctx).chunk_minutes は provider = \"google\" か \"azure\" のときだけ指定できます"))
                 }
             }
             if let v = try str("live_model", tt, tctx) { p.gemini.liveModel = v }
@@ -370,6 +385,7 @@ public struct CappyConfig: Sendable {
                 p.google.diarization = v
                 p.awsTranscribe.diarization = v
                 p.local.diarization = v
+                p.azureTranscribe.diarization = v
             }
             if let v = try str("whisper_model", tt, tctx), !v.isEmpty { p.local.whisperModel = v }
             if let v = try str("model_dir", tt, tctx), !v.isEmpty { p.local.modelDir = v }
@@ -382,10 +398,12 @@ public struct CappyConfig: Sendable {
             if let v = try bool("word_timestamps", tt, tctx) {
                 p.gemini.wordTimestamps = v
                 p.google.wordTimestamps = v
+                p.azureTranscribe.wordTimestamps = v
             }
             if let v = try int("min_speakers", tt, tctx) { p.google.minSpeakers = v }
             if let v = try int("max_speakers", tt, tctx) {
                 p.google.maxSpeakers = v
+                if v >= 1 { p.azureTranscribe.maxSpeakers = v }
                 if (2...30).contains(v) {
                     p.awsTranscribe.maxSpeakers = v
                 } else if service == .amazon {
@@ -399,12 +417,19 @@ public struct CappyConfig: Sendable {
                 guard list.count <= 1000 else { throw CappyError.usage(tr("\(tctx).custom_vocabulary can have up to 1000 entries", ja: "\(tctx).custom_vocabulary は 1000 語までです")) }
                 p.gemini.customVocabulary = list
                 p.local.customVocabulary = list
+                p.azureTranscribe.phrases = list
+            }
+            if let v = try str("transcribe_style", tt, tctx) {
+                guard AzureTranscribeSettings.styles.contains(v) else {
+                    throw CappyError.usage(tr("Invalid \(tctx).transcribe_style: \(v) (verbatim / clean)", ja: "\(tctx).transcribe_style が不正です: \(v)（verbatim / clean）"))
+                }
+                p.azureTranscribe.style = v
             }
             p.awsTranscribe.vocabularyName = try str("vocabulary_name", tt, tctx)
             p.awsTranscribe.languageModelName = try str("language_model_name", tt, tctx)
             warnUnknownKeys(tt, ["provider", "model", "location", "chunk_minutes", "live_model", "diarization", "word_timestamps",
                                  "min_speakers", "max_speakers", "custom_vocabulary", "vocabulary_name", "language_model_name",
-                                 "whisper_model", "model_dir", "num_speakers"], tctx)
+                                 "whisper_model", "model_dir", "num_speakers", "transcribe_style"], tctx)
         }
 
         do {
@@ -492,6 +517,11 @@ public struct CappyConfig: Sendable {
                                 deleteRemoteAfter: try bool("delete_remote_after", a, actx) ?? true)
             warnUnknownKeys(a, ["profile", "region", "bucket", "delete_remote_after"], actx)
         }
+        if let z = t["azure"]?.table {
+            let zctx = ctx + ".azure"
+            p.azure = AzureSettings(endpoint: try str("endpoint", z, zctx), region: try str("region", z, zctx))
+            warnUnknownKeys(z, ["endpoint", "region"], zctx)
+        }
         if let st = t["screenshot"]?.table {
             let shctx = ctx + ".screenshot"
             if let v = st["window_titles"] {
@@ -507,7 +537,7 @@ public struct CappyConfig: Sendable {
             }
             warnUnknownKeys(st, ["window_titles"], shctx)
         }
-        warnUnknownKeys(t, ["language", "output_dir", "disk_warn_mb", "disk_stop_mb", "google", "aws", "transcribe", "summary", "speakers", "screenshot"], ctx)
+        warnUnknownKeys(t, ["language", "output_dir", "disk_warn_mb", "disk_stop_mb", "google", "aws", "azure", "transcribe", "summary", "speakers", "screenshot"], ctx)
         return p
     }
 
@@ -551,7 +581,7 @@ public struct CappyConfig: Sendable {
 
 extension Profile {
     /// 文字起こしのプロバイダ（表示順）
-    public static let providers = ["google", "aws", "local", "none"]
+    public static let providers = ["google", "aws", "azure", "local", "none"]
     public static let knownProviders = Set(providers)
     public static var providerList: String { providers.joined(separator: " / ") }
 }

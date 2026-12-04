@@ -109,6 +109,9 @@ import Testing
         #expect(LaunchOperation.available(for: profile("a", provider: "none")) == [.record])
         #expect(LaunchOperation.available(for: profile("a", summary: "none")) == [.record, .transcribe, .live])
         #expect(LaunchOperation.available(for: profile("a")) == LaunchOperation.allCases)
+        // azure はリアルタイム文字起こしに対応せず、要約は別のクラウドを指定したときだけ
+        #expect(LaunchOperation.available(for: profile("a", provider: "azure")) == [.record, .transcribe])
+        #expect(LaunchOperation.available(for: profile("a", provider: "azure", summary: "google")) == [.record, .transcribe, .summarize])
         #expect(LaunchOperation.preferred(for: profile("a")) == .transcribe)
         #expect(LaunchOperation.preferred(for: profile("a", auto: true)) == .summarize)
         #expect(LaunchOperation.preferred(for: profile("a", provider: "none")) == .record)

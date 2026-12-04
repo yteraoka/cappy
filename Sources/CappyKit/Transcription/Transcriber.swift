@@ -348,6 +348,19 @@ public final class Transcriber: @unchecked Sendable {
             }
             return CappyError.transcription(tr("Transcription service error: \(a)", ja: "文字起こしサービスのエラー: \(a)"), hint: hint)
         }
+        if let z = error as? AzureAPIError {
+            var hint: String?
+            if z.httpStatus == 401 || z.httpStatus == 403 {
+                hint = tr("Check the key or the role (Cognitive Services User) for the Speech resource (`cappy doctor`)", ja: "Speech リソースのキー、またはロール（Cognitive Services User）を確認してください（`cappy doctor`）")
+            } else if z.httpStatus == 404 {
+                hint = tr("Check azure.endpoint and that MAI-Transcribe is available in the resource's region", ja: "azure.endpoint と、リソースのリージョンで MAI-Transcribe が使えるかを確認してください")
+            } else if z.httpStatus == 429 {
+                hint = tr("The quota may be exceeded", ja: "クォータを超えている可能性があります")
+            } else if z.isTransient {
+                hint = tr("Wait a while and resume with the same command", ja: "時間をおいて同じコマンドで再開してください")
+            }
+            return CappyError.transcription(tr("Transcription service error: \(z)", ja: "文字起こしサービスのエラー: \(z)"), hint: hint)
+        }
         if let g = error as? GoogleAPIError {
             var hint: String?
             if g.httpStatus == 401 || g.httpStatus == 403 {
@@ -395,6 +408,12 @@ public enum ProviderFactory {
                 : WhisperKitRecognizer(whisperModel: settings.whisperModel, modelDirectory: settings.modelDirectoryURL)
             let diarizer: LocalDiarizer? = settings.diarization ? SpeakerKitDiarizerEngine(modelDirectory: settings.modelDirectoryURL) : nil
             return LocalTranscriptionProvider(recognizer: recognizer, diarizer: diarizer, settings: settings)
+        case .azure:
+            var settings = profile.azureTranscribe
+            if let model { settings.model = model }
+            let endpoint = try (profile.azure ?? AzureSettings()).resolvedEndpoint(profile: profile.name)
+            return AzureTranscribeProvider(settings: settings, endpoint: endpoint,
+                                           credential: AzureDefaultCredential(endpoint: endpoint), transport: transport)
         case .none:
             throw CappyError.usage(tr("Provider is none, so no transcription (recording only)", ja: "プロバイダが none のため、文字起こしは行いません（録音のみ）"))
         }

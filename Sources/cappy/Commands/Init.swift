@@ -99,6 +99,10 @@ struct Init: AsyncParsableCommand {
                 steps.append(tr("Set up AWS credentials: aws configure sso", ja: "AWS の認証情報を設定: aws configure sso"))
             }
         }
+        if answers.provider == "azure" {
+            let host = answers.azureEndpoint.flatMap { URL(string: $0)?.host } ?? "<host>"
+            steps.append(tr("Store the Speech resource key: security add-generic-password -s \(AzureSettings.keychainService) -a \(host) -w (or sign in with az login)", ja: "Speech リソースのキーを保存: security add-generic-password -s \(AzureSettings.keychainService) -a \(host) -w（または az login でログイン）"))
+        }
         steps.append(tr("Allow audio recording: cappy doctor --request-permissions\(flag)", ja: "録音の許可: cappy doctor --request-permissions\(flag)"))
         steps.append(tr("Record: cappy record --app us.zoom.xos\(flag)", ja: "録音: cappy record --app us.zoom.xos\(flag)"))
         io.write(tr("\nNext steps:\n", ja: "\n次の手順:\n") + steps.enumerated().map { "  \($0.offset + 1). \($0.element)\n" }.joined())

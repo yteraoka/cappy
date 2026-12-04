@@ -108,7 +108,7 @@ private final class ScriptedIO: @unchecked Sendable {
     }
 
     @Test func noneSkipsServiceAndSummaryQuestions() throws {
-        let s = ScriptedIO(["rec-only", "4", "ja-JP", ""])
+        let s = ScriptedIO(["rec-only", "5", "ja-JP", ""])
         let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
         #expect(s.remaining == 0)
         let text = SetupConfigFile.render(a)
@@ -139,9 +139,30 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect(try profile(a).summaryProvider == "none")
     }
 
+    @Test func azureFlowWritesEndpointAndNoSummary() throws {
+        let s = ScriptedIO([
+            "az",
+            "4",                 // azure
+            "ja-JP",
+            "myres.cognitiveservices.azure.com",          // https でない → 聞き直し
+            "https://myres.cognitiveservices.azure.com",
+            "",                  // 要約 → none（azure は要約に使えない）
+            "",                  // 保存先 → 既定
+        ])
+        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
+        #expect(s.remaining == 0)
+        #expect(s.output.contains("security add-generic-password -s cappy-azure-speech -a myres.cognitiveservices.azure.com -w"))
+        let p = try profile(a)
+        #expect(p.provider == "azure")
+        #expect(p.transcriptionService == .azure)
+        #expect(p.azure?.endpoint == "https://myres.cognitiveservices.azure.com")
+        #expect(p.summaryProvider == "none")
+        #expect(p.google.projectID == nil)
+    }
+
     @Test func existingProfileNeedsConfirmation() throws {
         // default はある → 置き換えない → 新しい名前（空は不可）
-        let s = ScriptedIO(["", "n", "", "second", "4", "ja-JP", ""])
+        let s = ScriptedIO(["", "n", "", "second", "5", "ja-JP", ""])
         let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: ["default"]).run()
         #expect(a.profileName == "second")
         #expect(s.remaining == 0)
@@ -343,12 +364,15 @@ private final class ScriptedIO: @unchecked Sendable {
     func examplesLoad(_ file: String) throws {
         let url = Self.root.appendingPathComponent(file)
         let c = try CappyConfig.load(from: url)
-        #expect(c.profiles.count == 6)
+        #expect(c.profiles.count == 7)
         #expect(try c.profile(named: "default").transcriptionService == .gemini)
         #expect(try c.profile(named: "default").gemini.location == "global")
         #expect(try c.profile(named: "aws").transcriptionService == .amazon)
         #expect(try c.profile(named: "aws").summaryProvider == "aws")
         #expect(try c.profile(named: "client-a").google.location == "eu")
+        #expect(try c.profile(named: "azure").transcriptionService == .azure)
+        #expect(try c.profile(named: "azure").azureTranscribe.model == "MAI-Transcribe-2.5")
+        #expect(try c.profile(named: "azure").summaryProvider == "google")
         #expect(try c.profile(named: "local-only").summaryProvider == "none")
         let onDevice = try c.profile(named: "on-device")
         #expect(onDevice.transcriptionService == .whisperKit)

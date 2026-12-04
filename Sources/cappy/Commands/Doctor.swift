@@ -120,6 +120,7 @@ struct Doctor: AsyncParsableCommand {
         case .speech: await checkGoogle(profile, add)
         case .amazon: await checkTranscribe(profile, add)
         case .whisperKit, .apple: await checkLocalTranscription(profile, add)
+        case .azure: await checkAzure(profile, add)
         case .none: add(.ok, tr("Transcription", ja: "文字起こし"), tr("provider = none (recording only)", ja: "provider = none（録音のみ）"))
         }
         if downloadModels && !profile.transcriptionService.isLocal {
@@ -505,6 +506,58 @@ struct Doctor: AsyncParsableCommand {
         } catch {
             add(.fail, tr("Google authentication", ja: "Google 認証"), "\(error)", .transcription)
             return nil
+        }
+    }
+
+    /// Azure の MAI-Transcribe: エンドポイント・認証情報、1 秒の無音を送って API・モデル
+    func checkAzure(_ profile: Profile, _ add: (Level, String, String, ExitStatus) -> Void) async {
+        let title = "Azure MAI-Transcribe"
+        let provider: AzureTranscribeProvider
+        do {
+            guard let p = try ProviderFactory.make(service: .azure, profile: profile) as? AzureTranscribeProvider else { return }
+            provider = p
+        } catch let e as CappyError {
+            add(.fail, title, e.message + (e.hint.map { "\n" + $0 } ?? ""), e.status)
+            return
+        } catch {
+            add(.fail, title, "\(error)", .transcription)
+            return
+        }
+        let t = profile.azureTranscribe
+        add(.ok, tr("Azure settings", ja: "Azure 設定"), "endpoint=\(provider.endpoint.absoluteString) model=\(t.model) language=\(profile.language) "
+            + tr("chunk=\(t.chunkMinutes) min", ja: "chunk=\(t.chunkMinutes) 分")
+            + (t.diarization ? " diarization" + (t.maxSpeakers.map { "(max \($0))" } ?? "") : "")
+            + (t.style.map { " style=\($0)" } ?? "") + (t.phrases.isEmpty ? "" : " phrases=\(t.phrases.count)"), .usage)
+        let credential = AzureDefaultCredential(endpoint: provider.endpoint)
+        let resolved = await credential.credential()
+        do {
+            _ = try await resolved.headers()
+            let summary = await resolved.summary
+            add(.ok, tr("Azure credentials", ja: "Azure 認証情報"), summary, .transcription)
+        } catch let e as CappyError {
+            add(.fail, tr("Azure credentials", ja: "Azure 認証情報"), e.message + (e.hint.map { "\n" + $0 } ?? ""), .transcription)
+            return
+        } catch {
+            add(.fail, tr("Azure credentials", ja: "Azure 認証情報"), "\(error)", .transcription)
+            return
+        }
+        // 1 秒の無音の文字起こし（料金はごくわずか）でエンドポイント・認証・モデルを確かめる
+        let checker = AzureTranscribeProvider(settings: t, endpoint: provider.endpoint, credential: resolved, retry: .none)
+        do {
+            try await checker.checkAPI()
+            add(.ok, title, tr("\(t.model) is available at \(provider.endpoint.host ?? "")", ja: "\(provider.endpoint.host ?? "") で \(t.model) を使えます"), .transcription)
+        } catch let e as AzureAPIError where e.httpStatus == 401 || e.httpStatus == 403 {
+            let entra = !(resolved is AzureKeyCredential)
+            add(.fail, title, tr("Authentication failed: \(e)", ja: "認証に失敗しました: \(e)") + (entra
+                ? tr("\nWith Microsoft Entra ID, use the custom domain endpoint (https://<resource>.cognitiveservices.azure.com) and grant the Cognitive Services User role", ja: "\nMicrosoft Entra ID では、カスタムドメインのエンドポイント（https://<リソース名>.cognitiveservices.azure.com）を使い、Cognitive Services User ロールを付与してください")
+                : tr("\nCheck that the key belongs to this Speech resource", ja: "\nキーがこの Speech リソースのものか確認してください")), .transcription)
+        } catch let e as AzureAPIError where e.httpStatus == 404 {
+            add(.fail, title, tr("Not found: \(e)\nCheck azure.endpoint and that MAI-Transcribe is available in the resource's region", ja: "見つかりません: \(e)\nazure.endpoint と、リソースのリージョンで MAI-Transcribe が使えるかを確認してください"), .transcription)
+        } catch let e as AzureAPIError where e.httpStatus == 400 {
+            // 認証は通っている（無音を受け付けない、モデル名の誤りなど）
+            add(.warn, title, tr("The request was rejected: \(e)\nCheck transcribe.model (\(t.model))", ja: "リクエストが拒否されました: \(e)\ntranscribe.model（\(t.model)）を確認してください"), .transcription)
+        } catch {
+            add(.fail, title, tr("Cannot check: \(error)", ja: "確認できません: \(error)"), .transcription)
         }
     }
 

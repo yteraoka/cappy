@@ -1,10 +1,12 @@
 # Example of ~/.config/cappy/config.toml (a Japanese version is in config.example.ja.toml)
 # `cappy init` creates a config file interactively; this file lists all the settings
-# Do not write credentials here (Google uses Application Default Credentials, AWS uses ~/.aws profiles)
+# Do not write credentials here (Google uses Application Default Credentials, AWS uses ~/.aws profiles,
+# Azure uses AZURE_SPEECH_KEY, the keychain or the Azure CLI)
 #
 # A profile is made of:
 #   [profiles.<name>]                  language, output directory
 #   [profiles.<name>.google] / .aws    cloud accounts shared by transcription and summary
+#   [profiles.<name>.azure]            Azure Speech resource for transcription
 #   [profiles.<name>.transcribe]       transcription: provider (which cloud) and model (what to use)
 #   [profiles.<name>.summary]          meeting summary: provider (which cloud) and model (what to use)
 #   [profiles.<name>.speakers]         naming the speakers from what was said (uses a model on the summary cloud)
@@ -24,19 +26,20 @@ delete_remote_after = true   # delete the audio and results in the bucket after 
 
 # Transcription
 [profiles.default.transcribe]
-provider = "google"          # google / aws / none (record only; nothing is sent)
+provider = "google"          # google / aws / azure / none (record only; nothing is sent)
 # provider = "google": gemini-* uses Gemini on Vertex AI, other models (chirp_3, ...) use Speech-to-Text v2
 model = "gemini-3.5-transcribe"
 location = "global"          # Gemini: global / us / eu (default global). Speech-to-Text: us / eu / asia-northeast1 ... (default us)
 live_model = "gemini-3.5-transcribe-live"  # live transcription with record --live (Gemini Live API) when provider = "google"
-# chunk_minutes = 14         # length of one request (minutes). Gemini: 1-15 (default 14). Speech-to-Text: default 19 / 59 depending on word_timestamps
+# chunk_minutes = 14         # length of one request (minutes). Gemini: 1-15 (default 14). Speech-to-Text: default 19 / 59 depending on word_timestamps. Azure: 1-120 (default 30)
 # diarization = true         # speaker diarization on the remote track
 # word_timestamps = true     # word timestamps (Gemini: without them, segment times are estimated. Speech-to-Text: with them, a file is limited to about 20 minutes, so audio is split)
-# custom_vocabulary = ["cappy", "Vertex AI"]  # Gemini: proper nouns and other words to favor (up to 1000)
+# custom_vocabulary = ["cappy", "Vertex AI"]  # Gemini, Azure (phraseList): proper nouns and other words to favor (up to 1000)
 # min_speakers = 1           # Speech-to-Text
-# max_speakers = 6           # Speech-to-Text, Amazon Transcribe (2-30)
+# max_speakers = 6           # Speech-to-Text, Amazon Transcribe (2-30), Azure
 # vocabulary_name = "cappy-terms"     # Amazon Transcribe: custom vocabulary registered in advance (same Region and language)
 # language_model_name = "my-model"    # Amazon Transcribe: custom language model created in advance
+# transcribe_style = "verbatim"       # Azure: verbatim (keeps fillers, the default) / clean (tidied for reading)
 
 # Meeting summary
 [profiles.default.summary]
@@ -88,6 +91,26 @@ max_speakers = 10            # maximum number of speakers (2-30)
 [profiles.aws.summary]
 # provider = "aws"           # same as transcribe.provider when omitted
 region = "jp"                # inference profile scope: global / jp / us / eu / au / apac, or a Region name (processed only in that Region)
+
+# Example: transcribe with MAI-Transcribe on Azure Speech and summarize with Gemini on Vertex AI
+# The key comes from AZURE_SPEECH_KEY or the keychain (security add-generic-password -s cappy-azure-speech -a <host> -w).
+# Without either, a Microsoft Entra ID token from the Azure CLI (az login) is used. record --live is not available
+[profiles.azure]
+
+[profiles.azure.azure]
+endpoint = "https://my-speech.cognitiveservices.azure.com"  # endpoint of the Speech (Foundry) resource
+# region = "eastus"          # instead of endpoint (API key only)
+
+[profiles.azure.transcribe]
+provider = "azure"
+model = "MAI-Transcribe-2.5"  # default MAI-Transcribe-2.5
+# chunk_minutes = 30         # diarization in the preview is meant for shorter audio, so long recordings are split
+
+[profiles.azure.google]
+project_id = "my-project"
+
+[profiles.azure.summary]
+provider = "google"          # omit it for no summary (azure cannot summarize)
 
 # Example: transcribe with Gemini on Vertex AI and summarize on Amazon Bedrock
 # Profiles do not inherit settings from other profiles, so the Google Cloud settings for transcription go here too

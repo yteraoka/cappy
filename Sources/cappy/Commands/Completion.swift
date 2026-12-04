@@ -115,7 +115,7 @@ enum CompletionCandidates {
     }
 
     static let providers = Profile.providers
-    static let transcribeModels = [GeminiSettings().model, GoogleSettings().model]
+    static let transcribeModels = [GeminiSettings().model, GoogleSettings().model, AzureTranscribeSettings.defaultModel]
     static let efforts = ["low", "medium", "high", "xhigh", "max"]
     static let formats = ["md,json,srt", "md", "json", "srt", "md,json", "md,srt", "json,srt"]
     static let languages = ["ja-JP", "en-US", "en-GB", "zh-CN", "ko-KR"]
