@@ -351,7 +351,7 @@ private final class ScriptedIO: @unchecked Sendable {
         #expect {
             try parse("[profiles.p.transcribe]\nprovider = \"gemini\"\n")
         } throws: { error in
-            (error as? CappyError)?.message.contains("google / aws / local / none") == true
+            (error as? CappyError)?.message.contains("google / aws / azure / local / none") == true
         }
     }
 }
