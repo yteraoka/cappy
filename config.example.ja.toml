@@ -1,5 +1,5 @@
 # ~/.config/cappy/config.toml の例（英語版は config.example.toml）
-# `cappy init` で対話して設定ファイルを作れます。このファイルはすべての設定の一覧です
+# `cappy config edit` で設定ファイルを全画面で作成・編集できます。このファイルはすべての設定の一覧です
 # 認証情報そのものは書かない（Google はアプリケーションデフォルト認証情報、AWS は ~/.aws のプロファイル、
 # Azure は AZURE_SPEECH_KEY・キーチェーン・Azure CLI を使う）
 #

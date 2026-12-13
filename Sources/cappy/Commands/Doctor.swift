@@ -92,7 +92,7 @@ struct Doctor: AsyncParsableCommand {
         do {
             config = try CappyConfig.load()
             add(config.fileExists ? .ok : .warn, tr("Config file", ja: "設定ファイル"),
-                config.fileExists ? config.path.path : tr("\(config.path.path) does not exist (using defaults). Create it with `cappy init`", ja: "\(config.path.path) がありません（既定値を使います）。`cappy init` で作成できます"))
+                config.fileExists ? config.path.path : tr("\(config.path.path) does not exist (using defaults). Create it with `cappy config edit`", ja: "\(config.path.path) がありません（既定値を使います）。`cappy config edit` で作成できます"))
         } catch let e as CappyError {
             add(.fail, tr("Config file", ja: "設定ファイル"), e.message)
             finish(checks)

@@ -1,5 +1,5 @@
 # Example of ~/.config/cappy/config.toml (a Japanese version is in config.example.ja.toml)
-# `cappy init` creates a config file interactively; this file lists all the settings
+# `cappy config edit` creates and edits a config file on a full screen; this file lists all the settings
 # Do not write credentials here (Google uses Application Default Credentials, AWS uses ~/.aws profiles,
 # Azure uses AZURE_SPEECH_KEY, the keychain or the Azure CLI)
 #

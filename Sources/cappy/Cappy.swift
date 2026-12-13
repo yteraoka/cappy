@@ -8,7 +8,7 @@ struct Cappy: AsyncParsableCommand {
         abstract: tr("Record meeting app audio and your microphone as separate tracks, then transcribe and summarize them with cloud services", ja: "会議アプリの音声とマイク音声を別トラックで録音し、外部サービスで文字起こし・要約する"),
         discussion: tr("""
         Without a subcommand, starts `cappy tui` when a config file with a profile exists
-        (otherwise tells you to run `cappy init`).
+        (otherwise tells you to run `cappy config edit`).
 
         Config file: ~/.config/cappy/config.toml (override with CAPPY_CONFIG)
         Language: English by default. Set CAPPY_LANG=ja (or a ja_* locale in LC_ALL / LC_MESSAGES / LANG) for Japanese.
@@ -18,7 +18,7 @@ struct Cappy: AsyncParsableCommand {
           4 I/O error while recording  5 transcription or summary service error
         """, ja: """
         サブコマンドを省略すると、プロファイルのある設定ファイルがあれば `cappy tui` を起動します
-        （なければ `cappy init` を案内します）。
+        （なければ `cappy config edit` を案内します）。
 
         設定ファイル: ~/.config/cappy/config.toml（CAPPY_CONFIG で変更可）
         表示言語: 既定は英語。CAPPY_LANG=ja（または LC_ALL / LC_MESSAGES / LANG が ja_*）で日本語になります。
@@ -28,27 +28,27 @@ struct Cappy: AsyncParsableCommand {
           4 録音中の I/O エラー  5 文字起こし・要約サービスのエラー
         """),
         version: CappyVersion.current,
-        subcommands: [Init.self, Record.self, TUI.self, Mic.self, Shot.self, Transcribe.self, Summarize.self, Speakers.self, Apps.self, Devices.self, Doctor.self, Recover.self, Completion.self]
+        subcommands: [ConfigCommand.self, Init.self, Record.self, TUI.self, Mic.self, Shot.self, Transcribe.self, Summarize.self, Speakers.self, Apps.self, Devices.self, Doctor.self, Recover.self, Completion.self]
     )
 
-    /// 引数なしで実行されたとき。使える設定ファイルがあれば `cappy tui` を始め、なければ `cappy init` を案内する
+    /// 引数なしで実行されたとき。使える設定ファイルがあれば `cappy tui` を始め、なければ `cappy config edit` を案内する
     mutating func run() async throws {
         let config: CappyConfig
         do {
             config = try CappyConfig.load()
         } catch let e as CappyError {
-            Self.printNoConfig(e.message, hint: tr("Fix the config file, or create it again with `cappy init`.",
-                                                   ja: "設定ファイルを直すか、`cappy init` で作り直してください。"))
+            Self.printNoConfig(e.message, hint: tr("Fix the config file, then check it with `cappy config show`.",
+                                                   ja: "設定ファイルを直し、`cappy config show` で確認してください。"))
             throw ExitCode(ExitStatus.usage.rawValue)
         }
         guard config.fileExists else {
             Self.printNoConfig(tr("No config file found: \(config.path.path)", ja: "設定ファイルがありません: \(config.path.path)"),
-                               hint: tr("Run `cappy init` to create it.", ja: "`cappy init` を実行して作成してください。"))
+                               hint: tr("Run `cappy config edit` to create it.", ja: "`cappy config edit` を実行して作成してください。"))
             throw ExitCode(ExitStatus.usage.rawValue)
         }
         guard !config.profiles.isEmpty else {
             Self.printNoConfig(tr("The config file has no profile: \(config.path.path)", ja: "設定ファイルにプロファイルがありません: \(config.path.path)"),
-                               hint: tr("Run `cappy init` to add one.", ja: "`cappy init` を実行してプロファイルを追加してください。"))
+                               hint: tr("Run `cappy config edit` to add one.", ja: "`cappy config edit` を実行してプロファイルを追加してください。"))
             throw ExitCode(ExitStatus.usage.rawValue)
         }
         // スクリプトなどから端末なしで呼ばれたときは、これまでどおりヘルプを出す

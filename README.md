@@ -32,7 +32,7 @@ To build from source (Swift 6 / Xcode 16 or later): `make build && make install 
 ## Quick start
 
 ```bash
-cappy init      # create ~/.config/cappy/config.toml interactively
+cappy config edit   # create / edit ~/.config/cappy/config.toml on a full screen
 cappy doctor    # check permissions, authentication, settings and buckets
 cappy apps      # find the bundle ID of the meeting app
 
@@ -43,7 +43,7 @@ cappy record --app us.zoom.xos --name weekly-sync --transcribe --summarize
 cappy tui
 ```
 
-Running `cappy` with no arguments also starts `cappy tui` once the config file exists (before that, it tells you to run `cappy init`).
+Running `cappy` with no arguments also starts `cappy tui` once the config file exists (before that, it tells you to run `cappy config edit`).
 
 The first recording asks for the "System Audio Recording" and "Microphone" permissions for your terminal app. Results are saved under `~/Recordings/cappy/<date>_<name>/` (`transcript.md`, `summary.md`, ...).
 
@@ -54,7 +54,7 @@ If cappy stops halfway, `cappy transcribe <dir>` resumes and `cappy recover <dir
 | Document | Contents |
 | --- | --- |
 | [Installation](./docs/installation.md) | Homebrew, building from source, shell completion, permissions |
-| [Configuration](./docs/configuration.md) | `cappy init`, the config file and profiles, UI language |
+| [Configuration](./docs/configuration.md) | `cappy config edit` / `cappy config show`, the config file and profiles, UI language |
 | [Google Cloud setup](./docs/google-cloud.md) | Vertex AI / Speech-to-Text transcription and Claude / Gemini summaries |
 | [Keeping everything on this Mac](./docs/local.md) | Transcription with WhisperKit / Apple SpeechTranscriber, diarization with SpeakerKit, summaries with a local LLM (Ollama, LM Studio, ...) |
 | [AWS setup](./docs/aws.md) | Amazon Transcribe, Amazon Bedrock summaries, AWS authentication |

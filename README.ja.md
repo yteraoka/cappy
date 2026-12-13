@@ -32,7 +32,7 @@ brew install yteraoka/cask/gcappy    # メニューバー版（cappy を同梱�
 ## クイックスタート
 
 ```bash
-cappy init      # ~/.config/cappy/config.toml を対話で作る
+cappy config edit   # ~/.config/cappy/config.toml を全画面で作成・編集する
 cappy doctor    # 権限・認証・設定・バケットを確認する
 cappy apps      # 会議アプリのバンドル ID を調べる
 
@@ -43,7 +43,7 @@ cappy record --app us.zoom.xos --name weekly-sync --transcribe --summarize
 cappy tui
 ```
 
-設定ファイルを作成した後は、引数なしの `cappy` でも `cappy tui` が起動します（設定ファイルがなければ `cappy init` を案内します）。
+設定ファイルを作成した後は、引数なしの `cappy` でも `cappy tui` が起動します（設定ファイルがなければ `cappy config edit` を案内します）。
 
 初回の録音時に、実行しているターミナルアプリに対して「システムオーディオ録音」と「マイク」の許可を求められます。結果は `~/Recordings/cappy/<日時>_<名前>/` に保存されます（`transcript.md`、`summary.md` など）。
 
@@ -54,7 +54,7 @@ cappy tui
 | ドキュメント | 内容 |
 | --- | --- |
 | [インストール](./docs/installation.ja.md) | Homebrew、ソースからのビルド、シェルの補完、権限 |
-| [設定](./docs/configuration.ja.md) | `cappy init`、設定ファイルとプロファイル、表示言語 |
+| [設定](./docs/configuration.ja.md) | `cappy config edit` / `cappy config show`、設定ファイルとプロファイル、表示言語 |
 | [Google Cloud の準備](./docs/google-cloud.ja.md) | Vertex AI / Speech-to-Text での文字起こし、Claude / Gemini での要約 |
 | [この Mac の中で完結させる](./docs/local.ja.md) | WhisperKit / Apple SpeechTranscriber での文字起こし、SpeakerKit での話者分離、手元の LLM（Ollama・LM Studio など）での要約 |
 | [AWS の準備](./docs/aws.ja.md) | Amazon Transcribe、Amazon Bedrock での要約、AWS の認証 |
