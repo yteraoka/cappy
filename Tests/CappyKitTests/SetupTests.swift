@@ -2,180 +2,10 @@ import Foundation
 import Testing
 @testable import CappyKit
 
-/// 決まった答えを順に返す入出力
-private final class ScriptedIO: @unchecked Sendable {
-    private let lock = NSLock()
-    private var answers: [String]
-    private var _output = ""
-    var output: String { lock.withLock { _output } }
-
-    init(_ answers: [String]) { self.answers = answers }
-
-    var io: SetupIO {
-        SetupIO(readLine: { [self] in lock.withLock { answers.isEmpty ? nil : answers.removeFirst() } },
-                write: { [self] text in lock.withLock { _output += text } })
-    }
-
-    var remaining: Int { lock.withLock { answers.count } }
-}
-
-@Suite struct SetupWizardTests {
+@Suite struct SetupEnvironmentTests {
     let path = URL(fileURLWithPath: "/tmp/cappy-test-config.toml")
 
-    private func profile(_ a: SetupAnswers) throws -> Profile {
-        let text = SetupConfigFile.merged(existing: nil, answers: a)
-        return try CappyConfig.parse(text, path: path).profile(named: a.profileName)
-    }
-
-    @Test func geminiFlowWritesALoadableProfile() throws {
-        let s = ScriptedIO([
-            "",                  // プロファイル名 → default
-            "",                  // 文字起こし → google
-            "ja-JP",
-            "my-proj",
-            "gs://Bad Bucket",   // 不正なバケット名 → 聞き直し
-            "gs://my-bucket/",   // gs:// と末尾の / は取り除く
-            "",                  // モデル → gemini-3.5-transcribe
-            "",                  // Gemini のロケーション → global
-            "",                  // 要約 → google（文字起こしと同じ）
-            "2",                 // モデル → Claude
-            "",                  // リージョン → global
-            "n",                 // 自動で要約しない
-            "~/Rec",
-        ])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        #expect(s.output.contains("Enter a bucket name") || s.output.contains("バケット名を入力してください"))
-        let p = try profile(a)
-        #expect(p.name == "default")
-        #expect(p.provider == "google")
-        #expect(p.transcriptionService == .gemini)
-        #expect(p.transcribeModel == "gemini-3.5-transcribe")
-        #expect(p.language == "ja-JP")
-        #expect(p.outputDir == "~/Rec")
-        #expect(p.google.projectID == "my-proj")
-        #expect(p.google.bucket == "my-bucket")
-        #expect(p.gemini.location == "global")
-        #expect(p.summaryProvider == "google")
-        #expect(p.summary.model == SummarySettings.defaultBedrockModel)
-        #expect(p.summary.region == "global")
-        #expect(p.summary.auto == false)
-        #expect(p.aws == nil)
-    }
-
-    @Test func speechToTextFlowUsesItsOwnLocation() throws {
-        let s = ScriptedIO(["stt", "", "ja-JP", "proj", "bucket-1", "2", "eu", "4", ""])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        let p = try profile(a)
-        #expect(p.transcriptionService == .speech)
-        #expect(p.google.model == "chirp_3")
-        #expect(p.google.location == "eu")
-        #expect(p.gemini.location == "global")
-        #expect(p.summaryProvider == "none")
-    }
-
-    @Test func awsFlowUsesProfileRegionAndBedrockScope() throws {
-        let env = SetupEnvironment(awsProfiles: [.init(name: "default", region: "us-west-2"),
-                                                 .init(name: "work", region: "ap-northeast-1", usesSSO: true)])
-        let s = ScriptedIO([
-            "aws",
-            "2",                 // aws
-            "en-US",
-            "nope",              // ~/.aws/config にないプロファイル → 聞き直し
-            "work",
-            "",                  // リージョン → work の ap-northeast-1
-            "s3://cappy-audio",
-            "",                  // 要約 → aws（文字起こしと同じ）
-            "",                  // モデル → claude-opus-5-5
-            "",                  // 範囲 → jp（ap-northeast-1 から）
-            "",                  // 自動で要約 → yes
-            "",                  // 保存先 → 既定
-        ])
-        let a = try SetupWizard(io: s.io, environment: env, existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        let p = try profile(a)
-        #expect(p.provider == "aws")
-        #expect(p.transcriptionService == .amazon)
-        #expect(p.aws == AWSSettings(profile: "work", region: "ap-northeast-1", bucket: "cappy-audio"))
-        #expect(p.summaryProvider == "aws")
-        #expect(p.summary.model == "claude-opus-5-5")
-        #expect(p.summary.region == "jp")
-        #expect(p.summary.auto == true)
-        #expect(p.outputDir == "~/Recordings/cappy")
-        #expect(p.google.projectID == nil)
-        #expect(!SetupConfigFile.render(a).contains("model = \"gemini"))
-    }
-
-    @Test func noneSkipsServiceAndSummaryQuestions() throws {
-        let s = ScriptedIO(["rec-only", "5", "ja-JP", ""])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        let text = SetupConfigFile.render(a)
-        #expect(!text.contains("summary"))
-        let p = try profile(a)
-        #expect(p.provider == "none")
-        #expect(p.summaryProvider == "none")
-    }
-
-    @Test func googleTranscriptionWithAWSSummaryAsksForAWSWithoutBucket() throws {
-        let s = ScriptedIO(["", "", "ja-JP", "proj", "bucket-1", "", "", "2", "", "ap-northeast-1", "", "", "n", ""])
-        let env = SetupEnvironment(gcloudProject: "ignored")
-        let a = try SetupWizard(io: s.io, environment: env, existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        let p = try profile(a)
-        #expect(p.provider == "google")
-        #expect(p.summaryProvider == "aws")
-        #expect(p.aws?.region == "ap-northeast-1")
-        #expect(p.aws?.bucket == nil)
-        #expect(s.output.contains("aws configure sso"))
-    }
-
-    @Test func detectedGcloudProjectIsTheDefault() throws {
-        let s = ScriptedIO(["", "", "ja-JP", "", "b-123", "", "", "4", ""])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(gcloudProject: "from-gcloud"), existingProfiles: []).run()
-        #expect(a.googleProjectID == "from-gcloud")
-        #expect(a.summaryProvider == "none")
-        #expect(try profile(a).summaryProvider == "none")
-    }
-
-    @Test func azureFlowWritesEndpointAndNoSummary() throws {
-        let s = ScriptedIO([
-            "az",
-            "4",                 // azure
-            "ja-JP",
-            "myres.cognitiveservices.azure.com",          // https でない → 聞き直し
-            "https://myres.cognitiveservices.azure.com",
-            "",                  // 要約 → none（azure は要約に使えない）
-            "",                  // 保存先 → 既定
-        ])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
-        #expect(s.remaining == 0)
-        #expect(s.output.contains("security add-generic-password -s cappy-azure-speech -a myres.cognitiveservices.azure.com -w"))
-        let p = try profile(a)
-        #expect(p.provider == "azure")
-        #expect(p.transcriptionService == .azure)
-        #expect(p.azure?.endpoint == "https://myres.cognitiveservices.azure.com")
-        #expect(p.summaryProvider == "none")
-        #expect(p.google.projectID == nil)
-    }
-
-    @Test func existingProfileNeedsConfirmation() throws {
-        // default はある → 置き換えない → 新しい名前（空は不可）
-        let s = ScriptedIO(["", "n", "", "second", "5", "ja-JP", ""])
-        let a = try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: ["default"]).run()
-        #expect(a.profileName == "second")
-        #expect(s.remaining == 0)
-    }
-
-    @Test func endOfInputCancels() {
-        let s = ScriptedIO(["", ""])
-        #expect(throws: SetupWizard.Cancelled.self) {
-            try SetupWizard(io: s.io, environment: SetupEnvironment(), existingProfiles: []).run()
-        }
-    }
-
-    @Test func mergeReplacesOnlyTheTargetProfile() throws {
+    @Test func removingProfileKeepsOtherProfilesAndComments() throws {
         let existing = """
         # my settings
         [profiles.default]
@@ -191,28 +21,13 @@ private final class ScriptedIO: @unchecked Sendable {
         [profiles."default".summary]
         auto = true
         """
-        var a = SetupAnswers()
-        a.profileName = "default"
-        a.provider = "none"
-        a.language = "en-US"
-        let text = SetupConfigFile.merged(existing: existing, answers: a)
+        let text = SetupConfigFile.removingProfile("default", from: existing)
         #expect(text.contains("# my settings"))
         #expect(text.contains("# client profile"))
         #expect(!text.contains("project_id = \"old\""))
         #expect(!text.contains("auto = true"))
         let c = try CappyConfig.parse(text, path: path)
-        #expect(Set(c.profiles.keys) == ["default", "client"])
-        #expect(try c.profile(named: "default").language == "en-US")
-        #expect(try c.profile(named: "client").provider == "none")
-    }
-
-    @Test func newFileHasAHeaderAndQuotesValues() throws {
-        var a = SetupAnswers()
-        a.provider = "none"
-        a.outputDir = "~/My \"Recs\"\\x"
-        let text = SetupConfigFile.merged(existing: nil, answers: a)
-        #expect(text.hasPrefix("# cappy config (created by `cappy init`"))
-        #expect(try CappyConfig.parse(text, path: path).profile(named: "default").outputDir == "~/My \"Recs\"\\x")
+        #expect(Set(c.profiles.keys) == ["client"])
     }
 
     @Test func readsTheActiveGcloudConfiguration() throws {
@@ -225,7 +40,27 @@ private final class ScriptedIO: @unchecked Sendable {
         let env = SetupEnvironment.detect(variables: ["CLOUDSDK_CONFIG": dir.path, "AWS_CONFIG_FILE": dir.appendingPathComponent("none").path],
                                           home: dir.path)
         #expect(env.gcloudProject == "work-proj")
-        #expect(SetupEnvironment.detect(variables: ["GOOGLE_CLOUD_PROJECT": "env-proj", "CLOUDSDK_CONFIG": dir.path], home: dir.path).gcloudProject == "env-proj")
+        #expect(env.gcloudProjectVariable == nil)
+        #expect(env.gcloudConfigDir == dir.path)
+        #expect(env.gcloudConfigFromEnvironment)
+        #expect(env.gcloudConfigurations == [
+            .init(name: "default", project: "default-proj"),
+            .init(name: "work", project: "work-proj", account: "a@example.com", isActive: true),
+        ])
+        let fromEnv = SetupEnvironment.detect(variables: ["GOOGLE_CLOUD_PROJECT": "env-proj", "CLOUDSDK_CONFIG": dir.path], home: dir.path)
+        #expect(fromEnv.gcloudProject == "env-proj")
+        #expect(fromEnv.gcloudProjectVariable == "GOOGLE_CLOUD_PROJECT")
+        // CLOUDSDK_ACTIVE_CONFIG_NAME は active_config より優先する
+        let named = SetupEnvironment.detect(variables: ["CLOUDSDK_CONFIG": dir.path, "CLOUDSDK_ACTIVE_CONFIG_NAME": "default"], home: dir.path)
+        #expect(named.gcloudProject == "default-proj")
+    }
+
+    @Test func gcloudConfigDirDefaultsToHome() throws {
+        let dir = try TestSupport.tempDir()
+        let env = SetupEnvironment.detect(variables: [:], home: dir.path)
+        #expect(env.gcloudConfigDir == dir.appendingPathComponent(".config/gcloud").path)
+        #expect(!env.gcloudConfigFromEnvironment)
+        #expect(env.gcloudConfigurations.isEmpty)
     }
 
     @Test func detectsAWSProfiles() throws {
@@ -241,15 +76,22 @@ private final class ScriptedIO: @unchecked Sendable {
         let env = SetupEnvironment.detect(variables: ["AWS_CONFIG_FILE": config.path, "AWS_PROFILE": "work"], home: dir.path)
         #expect(env.awsProfiles == [.init(name: "default", region: "us-east-1"), .init(name: "work", region: "ap-northeast-1", usesSSO: true)])
         #expect(env.awsProfileFromEnvironment == "work")
+        #expect(env.awsProfileVariable == "AWS_PROFILE")
+        #expect(env.implicitAWSProfile == "work")
+        #expect(env.implicitAWSRegion(profile: nil) == "ap-northeast-1")
+        #expect(env.implicitAWSRegion(profile: "default") == "us-east-1")
+        let legacy = SetupEnvironment.detect(variables: ["AWS_CONFIG_FILE": config.path, "AWS_DEFAULT_PROFILE": "default", "AWS_REGION": "eu-west-1"], home: dir.path)
+        #expect(legacy.awsProfileVariable == "AWS_DEFAULT_PROFILE")
+        #expect(legacy.implicitAWSRegion(profile: "work") == "eu-west-1")
     }
 
     @Test func bedrockScopeFollowsTheRegion() {
-        #expect(SetupWizard.bedrockScope(for: "ap-northeast-1") == "jp")
-        #expect(SetupWizard.bedrockScope(for: "us-west-2") == "us")
-        #expect(SetupWizard.bedrockScope(for: "eu-central-1") == "eu")
-        #expect(SetupWizard.bedrockScope(for: "ap-southeast-2") == "au")
-        #expect(SetupWizard.bedrockScope(for: "ap-south-1") == "apac")
-        #expect(SetupWizard.bedrockScope(for: "sa-east-1") == "global")
+        #expect(ConfigValidation.bedrockScope(for: "ap-northeast-1") == "jp")
+        #expect(ConfigValidation.bedrockScope(for: "us-west-2") == "us")
+        #expect(ConfigValidation.bedrockScope(for: "eu-central-1") == "eu")
+        #expect(ConfigValidation.bedrockScope(for: "ap-southeast-2") == "au")
+        #expect(ConfigValidation.bedrockScope(for: "ap-south-1") == "apac")
+        #expect(ConfigValidation.bedrockScope(for: "sa-east-1") == "global")
     }
 }
 

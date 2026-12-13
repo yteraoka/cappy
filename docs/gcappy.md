@@ -35,7 +35,7 @@ Click the waveform icon in the menu bar to open the menu.
 | Stop Automatically ▸ | Stop after a duration (`--duration`) |
 | Ask for a Session Name | Before recording, show the consent reminder and a field for the session name |
 | Open Recordings Folder | `output_dir` of the profile |
-| Tools ▸ | Reveal the config file, run `cappy init` / `cappy doctor` in Terminal, logs, Privacy & Security settings |
+| Tools ▸ | Reveal the config file, run `cappy config edit` / `cappy doctor` in Terminal, logs, Privacy & Security settings |
 
 While recording, the icon becomes a red record mark with the elapsed time, and the menu has:
 

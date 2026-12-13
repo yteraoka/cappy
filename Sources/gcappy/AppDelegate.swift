@@ -306,7 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             for line in error.split(separator: "\n").prefix(3) { menu.addItem(disabled("  " + String(line))) }
         } else if let c = config.config, !c.fileExists {
             menu.addItem(disabled(tr("⚠️ No config file yet", ja: "⚠️ 設定ファイルがまだありません")))
-            menu.addItem(item(tr("Run cappy init in Terminal…", ja: "ターミナルで cappy init を実行…"), #selector(runInit)))
+            menu.addItem(item(tr("Run cappy config edit in Terminal…", ja: "ターミナルで cappy config edit を実行…"), #selector(runConfigEdit)))
         }
 
         // プロファイル
@@ -367,7 +367,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item(tr("Open Recordings Folder", ja: "録音のフォルダを開く"), #selector(openURL(_:)), represented: profile.outputDirectoryURL))
         let tools = submenu(tr("Tools", ja: "ツール"), value: nil)
         tools.submenu?.addItem(item(tr("Reveal Config File in Finder", ja: "設定ファイルを Finder で表示"), #selector(revealConfig)))
-        tools.submenu?.addItem(item(tr("Run cappy init in Terminal…", ja: "ターミナルで cappy init を実行…"), #selector(runInit)))
+        tools.submenu?.addItem(item(tr("Run cappy config edit in Terminal…", ja: "ターミナルで cappy config edit を実行…"), #selector(runConfigEdit)))
         tools.submenu?.addItem(item(tr("Run cappy doctor in Terminal…", ja: "ターミナルで cappy doctor を実行…"), #selector(runDoctor)))
         tools.submenu?.addItem(.separator())
         if let log = job?.logURL ?? lastLog {
@@ -626,11 +626,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSWorkspace.shared.activateFileViewerSelecting([path])
         } else {
             showAlert(tr("No config file yet", ja: "設定ファイルがまだありません"),
-                      tr("Create \(path.path) with `cappy init`.", ja: "`cappy init` で \(path.path) を作成してください。"), style: .informational)
+                      tr("Create \(path.path) with `cappy config edit`.", ja: "`cappy config edit` で \(path.path) を作成してください。"), style: .informational)
         }
     }
 
-    @objc private func runInit() { runInTerminal(["init"]) }
+    @objc private func runConfigEdit() { runInTerminal(["config", "edit"]) }
 
     @objc private func runDoctor() { runInTerminal(["doctor"]) }
 

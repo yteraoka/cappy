@@ -2,25 +2,63 @@
 
 [English](./configuration.md) | 日本語
 
-## 初期設定
+## 設定の編集（`cappy config edit`）
 
-`cappy init` で、質問に答えながら設定ファイル（`~/.config/cappy/config.toml`）を作れます。尋ねるのは次の項目です。
+`cappy config edit` で、設定ファイル（`~/.config/cappy/config.toml`）を全画面で編集できます。ファイルがなければ作成します。プロファイル（または「+ 新しいプロファイル」）を選び、次の項目を設定します。
 
-- 文字起こしに使うサービス（Vertex AI の Gemini、Speech-to-Text、Amazon Transcribe、Azure の MAI-Transcribe、使わない）と会議の言語
-- Google Cloud のプロジェクトと Cloud Storage のバケット、AWS のプロファイル・リージョン・S3 バケット、または Azure Speech のエンドポイント（gcloud のプロジェクトや `~/.aws/config` のプロファイルを候補に出します）
-- 要約に使うサービス（Vertex AI、Amazon Bedrock、要約しない）、モデルとリージョン、文字起こしの後に続けて要約するか
-- 録音の保存先
+- 会議の言語と録音の保存先
+- 文字起こしに使うサービス（Vertex AI の Gemini、Speech-to-Text、Amazon Transcribe、Azure の MAI-Transcribe、この Mac、使わない）
+- Google Cloud のプロジェクトと Cloud Storage のバケット、AWS のプロファイル・リージョン・S3 バケット、または Azure Speech のエンドポイント
+- 要約に使うサービス（Vertex AI、Amazon Bedrock、手元の LLM サーバー、要約しない）、モデルとリージョン、文字起こしの後に続けて要約するか
+
+Google Cloud・AWS・Azure を選ぶと、そこで使える値を一覧から選べます（入力しなくて済みます）。
+
+| 項目 | 一覧の取得元 |
+| --- | --- |
+| Google Cloud プロジェクト | `CLOUDSDK_CORE_PROJECT` / `GOOGLE_CLOUD_PROJECT`、`CLOUDSDK_CONFIG`（既定は `~/.config/gcloud`）の gcloud の構成、アプリケーションデフォルト認証情報で見えるプロジェクト（Cloud Resource Manager） |
+| Cloud Storage バケット | 選んだプロジェクトのバケット |
+| Gemini の文字起こしモデル・リアルタイム用モデル | Model Garden の `gemini-*-transcribe` のモデルと、Speech-to-Text のモデル（`chirp_3` など） |
+| AWS プロファイル | `~/.aws/config` と `~/.aws/credentials`（`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`）のプロファイル。「未設定」を選ぶと、実行時の `AWS_PROFILE`（なければ `AWS_DEFAULT_PROFILE`、さらになければ `default`）を使います |
+| AWS リージョン | よく使うリージョン（選んだプロファイルのリージョンが先頭）。「未設定」なら `AWS_REGION` / `AWS_DEFAULT_REGION`、なければプロファイルの `region` を使います |
+| S3 バケット | AWS のプロファイルで見えるバケット（`ListBuckets`） |
+| Azure のモデル | `MAI-Transcribe-2.5`、`MAI-Transcribe-2` |
+| 要約モデル | 選んだプロジェクト・リージョンで呼べるモデル（`cappy tui` のモデルの一覧と同じ確認）、または手元の LLM サーバーにあるモデル |
+
+一覧は裏で取得します。取得できない場合（ログインしていない、権限がないなど）は理由を一覧に表示します。一覧にない値は「直接入力…」で入力できます。一覧を開いている間に文字を入力すると絞り込めます。
+
+| キー | 動作 |
+| --- | --- |
+| ↑ / ↓ | 移動 |
+| Enter | 一覧を開く・値を編集する・切り替える |
+| ← / → | 前・次の値に切り替える |
+| s | 保存 |
+| Esc / q | プロファイルの一覧に戻る（変更があれば破棄してよいか確認する） |
+| n / d | 新しいプロファイル・プロファイルの削除（プロファイルの一覧で） |
+| Ctrl-C | 保存せずに終了 |
 
 ```bash
-cappy init                  # default プロファイルを作る
-cappy init --profile aws    # 別のプロファイルを追加する
+cappy config edit                  # 画面でプロファイルを選ぶ
+cappy config edit --profile aws    # プロファイル aws を直接編集する（なければ作る）
 ```
 
-保存する前に内容を表示します。設定ファイルがすでにあればプロファイルを追加し、同名のプロファイルは確認のうえ置き換えます（元のファイルは `config.toml.bak` に残し、ほかのプロファイルやコメントはそのまま残します）。認証情報は書き込みません。最後に次の手順（`gcloud auth application-default login` や `aws sso login` など）を表示し、`cappy doctor` で確認するかを尋ねます。バケットは作成しないので、事前に作っておいてください。
+変更した設定だけを書き換えます。ほかの設定・ほかのプロファイル・コメントはそのまま残し、元のファイルは `config.toml.bak` に残します。認証情報は書き込みません。終了すると、保存したプロファイルごとに次の手順（`gcloud auth application-default login`、`aws sso login`、`cappy doctor` など）を表示します。バケットは作成しないので、事前に作っておいてください。
+
+以前の `cappy init` は `cappy config edit` と同じ動作になりました。
+
+## 設定の表示（`cappy config show`）
+
+```bash
+cappy config show                  # すべてのプロファイル
+cappy config show --profile aws    # 1 つのプロファイル
+cappy config show --raw            # 設定ファイルをそのまま
+cappy config show --path           # 設定ファイルのパスだけ
+```
+
+`cappy config show` は、既定値や環境変数から決まる値も含めて、各プロファイルが実際に使う設定を表示します。設定ファイルに書いていない値には `# 既定値`、`# AWS_PROFILE`、`# AWS プロファイルの region` のようなコメントを付けます。先頭には、設定ファイル、gcloud のディレクトリ（`CLOUDSDK_CONFIG`）、ADC のファイル、環境変数の AWS の設定を表示します。
 
 ## 設定ファイル
 
-`~/.config/cappy/config.toml`（環境変数 `CAPPY_CONFIG` で変更可）にプロファイル単位で書きます。`cappy init` で対話して作れます。すべての設定の例は [`config.example.ja.toml`](../config.example.ja.toml)（英語版は [`config.example.toml`](../config.example.toml)）を参照してください。設定ファイルがなければ `default` プロファイルの既定値（文字起こし・要約とも Vertex AI の Gemini、language = ja-JP、output_dir = ~/Recordings/cappy）を使います。
+`~/.config/cappy/config.toml`（環境変数 `CAPPY_CONFIG` で変更可）にプロファイル単位で書きます。`cappy config edit` で全画面で作成・編集でき、`cappy config show` で使われる設定を確認できます。すべての設定の例は [`config.example.ja.toml`](../config.example.ja.toml)（英語版は [`config.example.toml`](../config.example.toml)）を参照してください。設定ファイルがなければ `default` プロファイルの既定値（文字起こし・要約とも Vertex AI の Gemini、language = ja-JP、output_dir = ~/Recordings/cappy）を使います。
 
 プロファイルは次のテーブルからなります。
 

@@ -54,7 +54,7 @@
    - `~/Library/LaunchAgents/homebrew.mxcl.ollama.plist` を編集する: このファイルは `brew services` が作るもので、`brew upgrade` などで上書きされます。
    - Ollama のアプリの設定画面: 文脈長の項目がある版なら変えられますが、アプリから起動したときだけです。
 
-5. `~/.config/cappy/config.toml` にプロファイルを追加します（`cappy init --profile on-device` で「この Mac」を選んでも作れます）。`summary.model` には手順 4 で作った名前（`qwen3-30b-32k`）を書きます。
+5. `~/.config/cappy/config.toml` にプロファイルを追加します（`cappy config edit --profile on-device` で `local` を選んでも作れます）。`summary.model` には手順 4 で作った名前（`qwen3-30b-32k`）を書きます。
 
 6. 確認し、文字起こしと話者分離のモデルを先にダウンロードしておきます（省略すると最初の文字起こしのときにダウンロードします）。
 

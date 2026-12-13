@@ -54,7 +54,7 @@ Transcription and speaker diarization run in cappy itself, but the summary and s
    - Editing `~/Library/LaunchAgents/homebrew.mxcl.ollama.plist`: `brew services` creates this file, and `brew upgrade` and the like overwrite it.
    - The settings of the Ollama app: versions with a context length setting can change it, but only when Ollama is started from the app.
 
-5. Add the profile to `~/.config/cappy/config.toml` (or run `cappy init --profile on-device` and choose "This Mac"). Write the model created in step 4 (`qwen3-30b-32k`) in `summary.model`.
+5. Add the profile to `~/.config/cappy/config.toml` (or run `cappy config edit --profile on-device` and choose "local"). Write the model created in step 4 (`qwen3-30b-32k`) in `summary.model`.
 
 6. Check, and download the transcription and diarization models in advance (otherwise they are downloaded on the first transcription).
 
