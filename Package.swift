@@ -17,7 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         // 端末内での文字起こし（WhisperKit）と話者分離（SpeakerKit）
-        .package(url: "https://github.com/argmaxinc/argmax-oss-swift.git", exact: "1.1.1"),
+        .package(url: "https://github.com/argmaxinc/argmax-oss-swift.git", exact: "1.2.0"),
     ],
     targets: [
         .target(
